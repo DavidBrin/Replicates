@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* PLACEHOLDER — the shell slice (S5) owns this file. */
+html,
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: #081842;
+  color: #fff7de;
+}
