@@ -145,8 +145,10 @@ describe("engine layering", () => {
   it("finds the engine sources to check", () => {
     // The engine slice extends this list with its modules as it lands them,
     // so a rename cannot quietly drop a file out of the scan.
-    expect(FILES.length).toBeGreaterThan(2);
-    for (const name of ["index.ts", "types.ts"]) {
+    expect(FILES.length).toBeGreaterThan(20);
+    const modules = ["index.ts", "types.ts", "maze.ts", "grid.ts", "prng.ts", "tuning.ts", "movement.ts", "world.ts"];
+    const rules = ["cat.ts", "sharks.ts", "den.ts", "bonus.ts", "step.ts", "state.ts", "hud.ts", "hash.ts", "autopilot.ts"];
+    for (const name of [...modules, ...rules, "testing/fixtures.ts", "testing/scenario.ts", "testing/autopilotRun.ts"]) {
       expect(FILES.map(relative)).toContain(name);
     }
   });
