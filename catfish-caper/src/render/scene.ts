@@ -181,6 +181,12 @@ export interface Transition {
 export interface FrameView {
   readonly scene: Scene;
   readonly transition: Transition | null;
+  /**
+   * SPEC §8.7 for screens that carry no `PlayView`: freeze decorative motion
+   * and turn every transition into a 4-step fade. Optional (added by the
+   * renderer slice); a play scene's own `view.reduceEffects` also counts.
+   */
+  readonly reduceEffects?: boolean;
 }
 
 /* --------------------------------------------------------- hit-tests --- */
