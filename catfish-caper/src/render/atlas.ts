@@ -23,7 +23,8 @@ import {
   type EmoteGlyph,
 } from "./sprites/items";
 import { LOGO_BOTTOM, LOGO_TOP, paintLogoWord } from "./sprites/logo";
-import { SHARK_FRAMES, paintDazed, paintReturning, paintShark } from "./sprites/sharks";
+import { MASCOT_FRAMES, paintMascot } from "./sprites/mascot";
+import { SHARK_FRAMES, paintDazed, paintReturning, paintShark, type SharkFacing, type SharkTilt } from "./sprites/sharks";
 
 export type SpriteKind =
   | "cat"
@@ -45,7 +46,8 @@ export type SpriteKind =
   | "more"
   | "emote"
   | "decorBubble"
-  | "logo";
+  | "logo"
+  | "mascot";
 
 export const SPRITE_KINDS: readonly SpriteKind[] = [
   "cat",
@@ -68,18 +70,23 @@ export const SPRITE_KINDS: readonly SpriteKind[] = [
   "emote",
   "decorBubble",
   "logo",
+  "mascot",
 ];
 
 export interface SpriteKey {
   readonly kind: SpriteKind;
   /** A shark, a bonus kind, an emote glyph, "spent", or a logo word. */
   readonly palette?: string;
+  /** A facing; sharks only ever face right or left (D21). */
   readonly dir?: Dir;
   readonly frame?: number;
+  /** Sharks swimming vertically: the profile tilted nose-up or nose-down (D21). */
+  readonly tilt?: SharkTilt;
 }
 
 export function spriteKeyString(key: SpriteKey): string {
-  return `${key.kind}|${key.palette ?? "-"}|${key.dir ?? "-"}|${key.frame ?? 0}`;
+  const base = `${key.kind}|${key.palette ?? "-"}|${key.dir ?? "-"}|${key.frame ?? 0}`;
+  return key.tilt ? `${base}|${key.tilt}` : base;
 }
 
 export const BONUS_KINDS: readonly BonusKind[] = [
@@ -96,6 +103,13 @@ export const BONUS_KINDS: readonly BonusKind[] = [
 ];
 
 const DIRS4: readonly Dir[] = ["right", "left", "up", "down"];
+const FACINGS = ["right", "left"] as const;
+const TILTS: readonly { tilt?: SharkTilt }[] = [{}, { tilt: "up" }, { tilt: "down" }];
+
+/** A shark's facing from a key's dir: left, or right for anything else. */
+function facingOf(dir: Dir): SharkFacing {
+  return dir === "left" ? "left" : "right";
+}
 
 /** Every key the game can ask for: the gallery draws them, the tests check them. */
 export function allSpriteKeys(): SpriteKey[] {
@@ -105,10 +119,12 @@ export function allSpriteKeys(): SpriteKey[] {
   for (const frame of frames(CAT_FAINT_FRAMES)) keys.push({ kind: "catFaint", frame });
   for (const frame of frames(CAT_CHEER_FRAMES)) keys.push({ kind: "catCheer", frame });
   for (const shark of SHARK_ORDER) {
-    for (const dir of DIRS4) {
-      for (const frame of frames(SHARK_FRAMES)) keys.push({ kind: "shark", palette: shark, dir, frame });
-      for (const frame of frames(2)) keys.push({ kind: "dazed", palette: shark, dir, frame });
-      for (const frame of frames(2)) keys.push({ kind: "dazedWarn", palette: shark, dir, frame });
+    for (const dir of FACINGS) {
+      for (const tilt of TILTS) {
+        for (const frame of frames(SHARK_FRAMES)) keys.push({ kind: "shark", palette: shark, dir, frame, ...tilt });
+        for (const frame of frames(2)) keys.push({ kind: "dazed", palette: shark, dir, frame, ...tilt });
+        for (const frame of frames(2)) keys.push({ kind: "dazedWarn", palette: shark, dir, frame, ...tilt });
+      }
     }
     for (const dir of ["right", "left"] as const) {
       for (const frame of frames(2)) keys.push({ kind: "returning", palette: shark, dir, frame });
@@ -127,6 +143,7 @@ export function allSpriteKeys(): SpriteKey[] {
   for (const glyph of ["!", "?", "♥"] as const) keys.push({ kind: "emote", palette: glyph });
   for (const frame of frames(3)) keys.push({ kind: "decorBubble", frame });
   keys.push({ kind: "logo", palette: "CATFISH" }, { kind: "logo", palette: "CAPER" });
+  for (const frame of frames(MASCOT_FRAMES)) keys.push({ kind: "mascot", frame });
   return keys;
 }
 
@@ -143,11 +160,11 @@ export function paintSprite(key: SpriteKey): PixelBuffer {
     case "catCheer":
       return paintCatCheer(frame);
     case "shark":
-      return paintShark(shark, dir, frame);
+      return paintShark(shark, facingOf(dir), frame, key.tilt);
     case "dazed":
-      return paintDazed(shark, dir, frame, false);
+      return paintDazed(shark, facingOf(dir), frame, false, key.tilt);
     case "dazedWarn":
-      return paintDazed(shark, dir, frame, true);
+      return paintDazed(shark, facingOf(dir), frame, true, key.tilt);
     case "returning":
       return paintReturning(shark, frame, dir === "left");
     case "crumb":
@@ -176,6 +193,8 @@ export function paintSprite(key: SpriteKey): PixelBuffer {
       return paintDecorBubble(frame);
     case "logo":
       return paintLogoWord(key.palette ?? "CATFISH", key.palette === "CAPER" ? LOGO_BOTTOM : LOGO_TOP);
+    case "mascot":
+      return paintMascot(frame);
   }
 }
 

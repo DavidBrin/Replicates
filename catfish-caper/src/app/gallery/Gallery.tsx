@@ -68,9 +68,10 @@ function group(name: string, keys: SpriteKey[], scale: number) {
 const GROUPS = [
   group("Tidbit — swim (right, left, up, down × 2)", KEYS.filter((k) => k.kind === "cat"), 4),
   group("Tidbit — faint ×6, cheer ×2", KEYS.filter((k) => k.kind === "catFaint" || k.kind === "catCheer"), 4),
+  group("Mascot — the title Tidbit, still and fluke flick", KEYS.filter((k) => k.kind === "mascot"), 4),
   ...(["hunter", "ambusher", "pincer", "shy"] as const).map((shark) =>
     group(
-      `${shark} — swim A/B and fin-flick, dazed, warning, returning`,
+      `${shark} — profile only (D21): swim A/B and fin-flick, level and tilted up/down; dazed, warning, returning`,
       KEYS.filter((k) => k.palette === shark && k.dir !== "left"),
       4,
     ),

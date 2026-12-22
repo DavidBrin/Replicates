@@ -89,20 +89,37 @@ function catKey(state: GameState, cat: CatState, frame: number): SpriteKey | nul
 
 /* ------------------------------------------------------------ sharks --- */
 
+/**
+ * How a shark is posed (D21): always in side profile. Swimming left or right
+ * it faces its way. Swimming up or down it keeps a side view facing the cat's
+ * side of the maze (a dazed shark looks away, fleeing) and tilts its nose
+ * along its way; waiting in the den it just faces the cat, level. Derived from
+ * this tick's state alone, so the same state always draws the same pose.
+ */
+export function sharkPose(shark: SharkState, cat: CatState): { dir: "left" | "right"; tilt?: "up" | "down" } {
+  if (shark.dir === "left" || shark.dir === "right") return { dir: shark.dir };
+  const catLeft = cat.pos.x < shark.pos.x;
+  const faceLeft = shark.dazed ? !catLeft : catLeft;
+  const dir = faceLeft ? "left" : "right";
+  if (shark.status === "den") return { dir };
+  return { dir, tilt: shark.dir };
+}
+
 function sharkKey(view: PlayView, shark: SharkState): SpriteKey {
   const { state, frame, reduceEffects } = view;
   if (shark.status === "returning") {
     return { kind: "returning", palette: shark.kind, dir: shark.dir === "left" ? "left" : "right", frame: Math.floor(frame / 8) % 2 };
   }
+  const pose = sharkPose(shark, state.cat);
   if (shark.dazed) {
     const { warn } = dazeTiming(state.level);
     const warning = state.daze.ticksLeft > 0 && state.daze.ticksLeft <= warn;
     const swap = reduceEffects ? 30 : 12;
     const kind = warning && Math.floor(frame / swap) % 2 === 1 ? "dazedWarn" : "dazed";
-    return { kind, palette: shark.kind, dir: shark.dir, frame: Math.floor(frame / 10) % 2 };
+    return { kind, palette: shark.kind, ...pose, frame: Math.floor(frame / 10) % 2 };
   }
   const f = shark.flick > 0 ? 2 : Math.floor((frame + shark.kind.length * 3) / 10) % 2;
-  return { kind: "shark", palette: shark.kind, dir: shark.dir, frame: f };
+  return { kind: "shark", palette: shark.kind, ...pose, frame: f };
 }
 
 function sharksVisible(state: GameState): boolean {
@@ -147,12 +164,12 @@ export function drawPlayField(ctx: CanvasRenderingContext2D, view: PlayView): vo
     const tx = (i % maze.width) * TILE_PX;
     const tyIdx = Math.floor(i / maze.width);
     const ty = tyIdx * TILE_PX + MAZE_TOP;
-    if (kinds[i] === 2) drawSprite(ctx, { kind: "catnip", frame: nipFrame }, tx, ty);
+    if (kinds[i] === 2) drawSprite(ctx, { kind: "catnip", frame: nipFrame }, tx - 1, ty - 1);
     else drawSprite(ctx, { kind: "crumb", frame: !reduceEffects && tyIdx % 4 === glintRow && (tx / 8) % 3 === 0 ? 1 : 0 }, tx, ty);
   });
 
-  // The bubble treasure.
-  if (state.bonus) {
+  // The bubble treasure (gone once the level is cleared or the game is over).
+  if (state.bonus && state.phase !== "cleared" && state.phase !== "over") {
     const p = lerpPoint(prev.bonus?.pos, state.bonus.pos, alpha);
     drawActor(ctx, { kind: "treasure", palette: state.bonus.kind }, p);
     drawActor(ctx, { kind: "bubble", frame: Math.floor(frame / 15) % 2 }, p);

@@ -24,25 +24,45 @@ import { buildMap, type Rows } from "./build";
 
 /* ------------------------------------------------------------ crumb --- */
 
-/** A 2×2 krill at the tile centre; frame 1 adds a glint. 8×8 tile canvas. */
+/**
+ * A krill at the tile centre: a 2×2 cream body with a 1-px pink tail flicked
+ * behind it. Frame 1 adds a glint. 8×8 tile canvas.
+ */
 export function paintCrumb(frame: number): PixelBuffer {
   const buf = createBuffer(8, 8);
   setPx(buf, 3, 3, frame === 1 ? KRILL.glint : KRILL.light);
   setPx(buf, 4, 3, KRILL.light);
   setPx(buf, 3, 4, KRILL.light);
-  setPx(buf, 4, 4, KRILL.shade);
+  setPx(buf, 4, 4, KRILL.light);
+  setPx(buf, 2, 4, KRILL.shade);
+  setPx(buf, 5, 3, KRILL.shade);
   return buf;
 }
 
 /* ----------------------------------------------------------- catnip --- */
 
-/* A trefoil sprig with a stem. Frame 1 is the blink: the same sprig, lit. */
-const CATNIP_MAP: Rows = ["........", "...bb...", "..blbb..", ".bbbbbb.", ".blbblb.", "..bbbb..", "...k....", "........"];
+/*
+ * A leafy sprig: three pointed leaves with lit veins on a short stem, 10×10
+ * so it stands out of the lane (drawn a pixel up and left of its tile).
+ * Frame 1 is the blink: the leaves light up and the veins go dark.
+ */
+const CATNIP_MAP: Rows = [
+  "..........",
+  ".....b....",
+  "....bbb...",
+  ".bb.blb.b.",
+  ".bbb.l.bb.",
+  "..blblbbb.",
+  "...bbblb..",
+  ".....b....",
+  ".....b....",
+  "..........",
+];
 
 export function paintCatnip(frame: number): PixelBuffer {
   const lit = frame % 2 === 1;
   return buildMap(CATNIP_MAP, {
-    legend: { b: lit ? CATNIP.light : CATNIP.base, l: lit ? CATNIP.base : CATNIP.light, k: CATNIP.ink },
+    legend: { b: lit ? CATNIP.light : CATNIP.base, l: lit ? CATNIP.base : CATNIP.light },
     outline: INK,
   });
 }

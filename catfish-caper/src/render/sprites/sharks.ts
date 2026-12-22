@@ -1,22 +1,24 @@
 /**
- * The four sharks (SPEC §8.3, lane 02 §4.2), each told apart by silhouette
- * before colour:
+ * The four sharks (SPEC §8.3, lane 02 §4.2, D21), always drawn in side
+ * profile and told apart by silhouette before colour:
  * - Gnash, great white: the tallest triangular dorsal fin, cone snout, white
  *   belly and a toothy grin;
- * - Mallet, hammerhead: the head is a mallet — a bar across the front with an
- *   eye at each end;
+ * - Mallet, hammerhead: seen three-quarters, the hammer is an upright bar at
+ *   the front of the body with an eye at each tip;
  * - Jag, tiger shark: ink zigzag stripes down the flank, a long upper tail lobe;
- * - Nub, nurse shark: the smallest, low and round, two rounded dorsal fins and
- *   barbels under the snout.
+ * - Nub, nurse shark: the smallest and roundest — a big round head, a smile,
+ *   two rounded dorsal fins, barbels under the snout.
  *
- * Views: right (left mirrors it), up (from behind: the dorsal fin rises, the
- * tail below), down (the face). Frames: A and B swing the tail; F is the
- * fin-flick that telegraphs a reversal (the dorsal fin tilts back).
+ * One view, facing right (left mirrors it). A shark swimming up or down keeps
+ * its side profile and tilts nose-up or nose-down: the fill map is sheared a
+ * pixel per few columns before the outline goes on. Frames: A and B swing the
+ * tail; F is the fin-flick that telegraphs a reversal (the dorsal fin tilts
+ * back).
  *
  * Legend: b base · l light · k ink detail · e eye (ink; the dazed variant puts
- * a spiral here).
+ * a spiral here) · w ink detail painted past the outline (Nub's barbels).
  */
-import type { Dir, SharkKind } from "@/engine";
+import type { SharkKind } from "@/engine";
 
 import { DAZED, INK, SHARK_PALETTE, type SpritePalette } from "../palette";
 import { setPx, type PixelBuffer } from "../pixels";
@@ -24,11 +26,12 @@ import { buildMap, find, patch, row, type MapStyle, type Rows } from "./build";
 
 const R = (...parts: (number | string)[]): string => row(16, ...parts);
 
-interface Views {
-  readonly right: readonly [Rows, Rows, Rows];
-  readonly up: readonly [Rows, Rows, Rows];
-  readonly down: readonly [Rows, Rows, Rows];
-}
+/** Facing: right, or left (the mirror). */
+export type SharkFacing = "right" | "left";
+/** Nose-up or nose-down while swimming vertically; absent when level. */
+export type SharkTilt = "up" | "down";
+
+type Frames = readonly [Rows, Rows, Rows];
 
 /* ------------------------------------------------------------- Gnash --- */
 
@@ -51,227 +54,58 @@ const GNASH_R: Rows = [
   "................",
 ];
 
-/* Seen from above, swimming up: snout first, swept pectorals, the dorsal fin
- * a dark ridge on the spine, a crescent tail. Frames B swing the tail. */
-const TAIL_LEFT: Readonly<Record<number, string>> = {
-  11: R(6, "bb"),
-  12: R(6, "bb"),
-  13: R(4, "bbbb"),
-  14: R(3, "bb", 7, "bb"),
-};
-
-const GNASH_UP: Rows = [
-  R(),
-  R(7, "bb"),
-  R(6, "bbbb"),
-  R(6, "bbbb"),
-  R(5, "bbbbbb"),
-  R(5, "bbbbbb"),
-  R(4, "bbbbbbbb"),
-  R(2, "bbbbbbbbbbbb"),
-  R(1, "bbb", 5, "bbbbbb", 12, "bbb"),
-  R(1, "b", 6, "bbbb", 14, "b"),
-  R(6, "bbbb"),
-  R(7, "bb"),
-  R(7, "bb"),
-  R(5, "bbbbbb"),
-  R(4, "bb", 10, "bb"),
-  R(),
+const GNASH: Frames = [
+  GNASH_R,
+  patch(GNASH_R, {
+    4: ".....bbbb.......",
+    5: "b...bbbbbbbb....",
+    6: "bbbbbbbbbbbbbb..",
+    10: "bbb.llllllllll..",
+    11: "bb...lbbllll....",
+    12: "b.....bb........",
+    13: "................",
+  }),
+  patch(GNASH_R, { 2: "......b.........", 3: ".....bb.........", 4: "b....bbbb......." }),
 ];
-
-const GNASH: Views = {
-  right: [
-    GNASH_R,
-    patch(GNASH_R, {
-      4: ".....bbbb.......",
-      5: "b...bbbbbbbb....",
-      6: "bbbbbbbbbbbbbb..",
-      10: "bbb.llllllllll..",
-      11: "bb...lbbllll....",
-      12: "b.....bb........",
-      13: "................",
-    }),
-    patch(GNASH_R, { 2: "......b.........", 3: ".....bb.........", 4: "b....bbbb......." }),
-  ],
-  up: [GNASH_UP, patch(GNASH_UP, TAIL_LEFT), patch(GNASH_UP, { 1: R(6, "bb"), 2: R(5, "bbbb") })],
-  down: [
-    [
-      "................",
-      ".......bb.......",
-      "......bbbb......",
-      "....bbbbbbbb....",
-      "...bbbbbbbbbb...",
-      "..bbebbbbbbebb..",
-      "..bbbbbbbbbbbb..",
-      ".bbkkkkkkkkkkbb.",
-      ".bblklklklklkbb.",
-      "b.bllllllllllb.b",
-      "bb.bllllllllb.bb",
-      ".b..bllllllb..b.",
-      ".....bbbbbb.....",
-      "......b..b......",
-      "................",
-      "................",
-    ],
-    [
-      "................",
-      ".......bb.......",
-      "......bbbb......",
-      "....bbbbbbbb....",
-      "...bbbbbbbbbb...",
-      "..bbebbbbbbebb..",
-      "..bbbbbbbbbbbb..",
-      ".bbkkkkkkkkkkbb.",
-      ".bblklklklklkbb.",
-      ".bbllllllllllbb.",
-      "b..bllllllllb..b",
-      "bb..bllllllb..bb",
-      ".....bbbbbb.....",
-      "......b..b......",
-      "................",
-      "................",
-    ],
-    [
-      "................",
-      "......bb........",
-      ".....bbbb.......",
-      "....bbbbbbbb....",
-      "...bbbbbbbbbb...",
-      "..bbebbbbbbebb..",
-      "..bbbbbbbbbbbb..",
-      ".bbkkkkkkkkkkbb.",
-      ".bblklklklklkbb.",
-      "b.bllllllllllb.b",
-      "bb.bllllllllb.bb",
-      ".b..bllllllb..b.",
-      ".....bbbbbb.....",
-      "......b..b......",
-      "................",
-      "................",
-    ],
-  ],
-};
 
 /* ------------------------------------------------------------ Mallet --- */
 
+/* The hammer: an upright bar at the front of the body, a white-rimmed eye at each tip. */
 const MALLET_R: Rows = [
   "................",
   "................",
-  "......b.........",
-  ".....bb.........",
-  "b...bbbb........",
-  "bb.bbbbbbb..bbb.",
-  ".bbbbbbbbbbbbeb.",
-  "..bbbbbbbbbbbbb.",
-  "..bbllllllllkkb.",
-  ".bb..llllll.bbb.",
-  "bb....bb........",
-  "b...............",
-  "................",
+  "...........lll..",
+  "......b....lel..",
+  ".....bb.....bb..",
+  "b...bbbbbbbbbb..",
+  "bb.bbbbbbbbbbb..",
+  ".bbbbbbbbbbbbk..",
+  "..bbllllllllbb..",
+  ".bb..llllllbbb..",
+  "bb....bb....bb..",
+  "...........lel..",
+  "...........lll..",
   "................",
   "................",
   "................",
 ];
 
-const MALLET_UP: Rows = [
-  R(),
-  R(),
-  R(1, "bbbbbbbbbbbbbb"),
-  R(1, "ebbbbbbbbbbbbe"),
-  R(6, "bbbb"),
-  R(6, "bbbb"),
-  R(6, "bbbb"),
-  R(3, "bbbbbbbbbb"),
-  R(2, "bb", 5, "bbbbbb", 11, "bb"),
-  R(6, "bbbb"),
-  R(6, "bbbb"),
-  R(7, "bb"),
-  R(7, "bb"),
-  R(5, "bbbbbb"),
-  R(4, "bb", 10, "bb"),
-  R(),
+const MALLET: Frames = [
+  MALLET_R,
+  patch(MALLET_R, {
+    5: "....bbbbbbbbbb..",
+    6: "b..bbbbbbbbbbb..",
+    7: "bbbbbbbbbbbbbk..",
+    9: "bbb..llllllbbb..",
+    10: "b.....bb....bb..",
+  }),
+  patch(MALLET_R, { 3: ".....b.....lel..", 4: "....bb......bb.." }),
 ];
-
-const MALLET: Views = {
-  right: [
-    MALLET_R,
-    patch(MALLET_R, {
-      4: "....bbbb........",
-      5: "b..bbbbbbb..bbb.",
-      6: "bbbbbbbbbbbbbeb.",
-      9: "bbb..llllll.bbb.",
-      10: "b.....bb........",
-      11: "................",
-    }),
-    patch(MALLET_R, { 2: ".....b..........", 3: "....bb.........." }),
-  ],
-  up: [MALLET_UP, patch(MALLET_UP, TAIL_LEFT), patch(MALLET_UP, { 2: R(0, "bbbbbbbbbbbbbb"), 3: R(0, "ebbbbbbbbbbbbe") })],
-  down: [
-    [
-      "................",
-      ".......bb.......",
-      "......bbbb......",
-      ".bbbbbbbbbbbbbb.",
-      ".ebbbbbbbbbbbbe.",
-      ".bbbbbbbbbbbbbb.",
-      ".....bbbbbb.....",
-      ".....bkkkkb.....",
-      "....bllllllb....",
-      "...bbllllllbb...",
-      "..bb.llllll.bb..",
-      "..b..bllllb..b..",
-      "......bbbb......",
-      "......b..b......",
-      "................",
-      "................",
-    ],
-    [
-      "................",
-      ".......bb.......",
-      "......bbbb......",
-      ".bbbbbbbbbbbbbb.",
-      ".ebbbbbbbbbbbbe.",
-      ".bbbbbbbbbbbbbb.",
-      ".....bbbbbb.....",
-      ".....bkkkkb.....",
-      "....bllllllb....",
-      "..bbbllllllbbb..",
-      ".bb..llllll..bb.",
-      ".....bllllb.....",
-      "......bbbb......",
-      "......b..b......",
-      "................",
-      "................",
-    ],
-    [
-      "................",
-      "......bb........",
-      ".....bbbb.......",
-      ".bbbbbbbbbbbbbb.",
-      ".ebbbbbbbbbbbbe.",
-      ".bbbbbbbbbbbbbb.",
-      ".....bbbbbb.....",
-      ".....bkkkkb.....",
-      "....bllllllb....",
-      "...bbllllllbb...",
-      "..bb.llllll.bb..",
-      "..b..bllllb..b..",
-      "......bbbb......",
-      "......b..b......",
-      "................",
-      "................",
-    ],
-  ],
-};
 
 /* --------------------------------------------------------------- Jag --- */
 
 /* Long and low; a small fin set back; ink bars down the flank; a long upper tail lobe. */
-const JAG_BODY: Rows = [
-  R(2, "bbbkbbbkbbbkb"),
-  R(2, "bbkbbbkbbbkbebb"),
-  R(2, "bbbbbbbbbbbbbbb"),
-];
+const JAG_BODY: Rows = [R(2, "bbbkbbbkbbbkb"), R(2, "bbkbbbkbbbkbebb"), R(2, "bbbbbbbbbbbbbbb")];
 
 const JAG_R: Rows = [
   R(),
@@ -309,203 +143,117 @@ const JAG_R_B: Rows = [
   R(),
 ];
 
-const JAG_UP: Rows = [
-  R(),
-  R(7, "bb"),
-  R(7, "bb"),
-  R(6, "bbbb"),
-  R(6, "bkkb"),
-  R(6, "bbbb"),
-  R(3, "bbbbbbbbbb"),
-  R(2, "bb", 6, "bkkb", 12, "bb"),
-  R(2, "b", 6, "bbbb", 13, "b"),
-  R(6, "bkkb"),
-  R(7, "bb"),
-  R(7, "kk"),
-  R(7, "bb"),
-  R(6, "bbbb"),
-  R(4, "bbb", 9, "bbb"),
-  R(),
-];
-
-const JAG_DOWN: Rows = [
-  R(),
-  R(),
-  R(7, "bb"),
-  R(6, "bbbb"),
-  R(4, "bbkbbkbb"),
-  R(3, "bbkbbbbkbb"),
-  R(2, "bbbebbbbebbb"),
-  R(2, "bkbbbbbbbbkb"),
-  R(2, "bbbkbbbbkbbb"),
-  R(1, "bb", 3, "bbbkkkkbbb", 13, "bb"),
-  R(0, "bb", 4, "bllllllb", 14, "bb"),
-  R(5, "bbbbbb"),
-  R(6, "b", 9, "b"),
-  R(),
-  R(),
-  R(),
-];
-
-const JAG: Views = {
-  right: [JAG_R, JAG_R_B, patch(JAG_R, { 4: R(1, "bb", 6, "bb"), 5: R(1, "bbb", 5, "bbbbb") })],
-  up: [
-    JAG_UP,
-    patch(JAG_UP, { 12: R(8, "bb"), 13: R(7, "bbbb"), 14: R(5, "bbb", 10, "bbb") }),
-    patch(JAG_UP, { 1: R(6, "bb"), 2: R(6, "bb") }),
-  ],
-  down: [
-    JAG_DOWN,
-    patch(JAG_DOWN, { 9: R(0, "bbb", 3, "bbbkkkkbbb", 13, "bbb"), 10: R(0, "b", 4, "bllllllb", 15, "b") }),
-    patch(JAG_DOWN, { 2: R(6, "bb"), 3: R(5, "bbbb") }),
-  ],
-};
+const JAG: Frames = [JAG_R, JAG_R_B, patch(JAG_R, { 4: R(1, "bb", 6, "bb"), 5: R(1, "bbb", 5, "bbbbb") })];
 
 /* --------------------------------------------------------------- Nub --- */
 
-/* The smallest: low and round, two rounded dorsal fins, barbels, a long low tail. */
+/*
+ * Small and plump: a blunt round snout with a tall bean eye and a smile; two
+ * rounded dorsal fins, barbels, a classic upturned shark tail.
+ */
 const NUB_R: Rows = [
   R(),
   R(),
   R(),
-  R(),
-  R(),
-  R(5, "bb", 9, "bb"),
-  R(0, "b", 4, "bbbb", 8, "bbbb"),
-  R(0, "bb", 3, "bbbbbbbbbbb"),
-  R(0, "bbbbbbbbbbbbbebb"),
-  R(1, "bbbbb", 6, "lllllllll"),
-  R(4, "bb", 7, "lllllkk"),
-  R(12, "k", 14, "k"),
-  R(),
-  R(),
-  R(),
-  R(),
-];
-
-const NUB_UP: Rows = [
-  R(),
-  R(),
-  R(),
-  R(6, "bbbb"),
-  R(5, "bbbbbb"),
-  R(5, "bbbbbb"),
-  R(4, "bbbbbbbb"),
+  R(1, "b", 7, "b"),
+  R(1, "bb", 7, "bb"),
+  R(2, "b", 4, "b", 6, "bbbb", 10, "bbb"),
   R(2, "bbbbbbbbbbbb"),
-  R(1, "bbb", 5, "bbbbbb", 12, "bbb"),
-  R(1, "b", 5, "bbbbbb", 14, "b"),
-  R(6, "bbbb"),
-  R(7, "bb"),
-  R(6, "bbbb"),
-  R(5, "bb", 9, "bb"),
+  R(3, "bbbbbbbbebb"),
+  R(2, "bbbbbbbbbebbb"),
+  R(1, "b", 3, "bbllllllllkb"),
+  R(0, "b", 4, "bllllllkkb"),
+  R(5, "bbbbbbbb"),
+  R(8, "bb", 13, "w"),
+  R(8, "b", 13, "w"),
   R(),
   R(),
 ];
 
-const NUB_DOWN: Rows = [
-  R(),
-  R(),
-  R(),
-  R(6, "bbbb"),
-  R(5, "bbbbbb"),
-  R(4, "bbbbbbbb"),
-  R(4, "bebbbbeb"),
-  R(3, "bbbbbbbbbb"),
-  R(3, "bbbbkkbbbb"),
-  R(1, "bbb", 4, "bllllllb", 12, "bbb"),
-  R(0, "bb", 5, "bllllb", 14, "bb"),
-  R(6, "k", 9, "k"),
-  R(6, "k", 9, "k"),
-  R(),
-  R(),
-  R(),
+const NUB: Frames = [
+  NUB_R,
+  patch(NUB_R, {
+    3: R(7, "b"),
+    4: R(0, "b", 7, "bb"),
+    5: R(1, "bb", 4, "b", 6, "bbbb", 10, "bbb"),
+    9: R(2, "b", 3, "bbllllllllkb"),
+    10: R(1, "bb", 4, "bllllllkkb"),
+  }),
+  patch(NUB_R, { 3: R(1, "b", 6, "b"), 4: R(1, "bb", 5, "bb") }),
 ];
 
-const NUB: Views = {
-  right: [
-    NUB_R,
-    patch(NUB_R, {
-      6: R(4, "bbbb", 8, "bbbb"),
-      7: R(0, "bb", 3, "bbbbbbbbbbb"),
-      8: R(0, "bbbbbbbbbbbbbebb"),
-      9: R(0, "bbbbbb", 6, "lllllllll"),
-      10: R(0, "b", 4, "bb", 7, "lllllkk"),
-    }),
-    patch(NUB_R, { 5: R(4, "bb", 8, "bb") }),
-  ],
-  up: [
-    NUB_UP,
-    patch(NUB_UP, { 12: R(7, "bbbb"), 13: R(6, "bb", 10, "bb") }),
-    patch(NUB_UP, { 3: R(5, "bbbb"), 4: R(5, "bbbbb") }),
-  ],
-  down: [
-    NUB_DOWN,
-    patch(NUB_DOWN, { 9: R(2, "bb", 4, "bllllllb", 12, "bb"), 10: R(1, "bb", 5, "bllllb", 13, "bb") }),
-    patch(NUB_DOWN, { 3: R(5, "bbbb"), 4: R(5, "bbbbb") }),
-  ],
-};
-
-export const SHARK_VIEWS: Readonly<Record<SharkKind, Views>> = {
+export const SHARK_VIEWS: Readonly<Record<SharkKind, Frames>> = {
   hunter: GNASH,
   ambusher: MALLET,
   pincer: JAG,
   shy: NUB,
 };
 
-/** Frames per view: A, B (tail swing) and F (the fin-flick). */
+/** Frames: A, B (tail swing) and F (the fin-flick). */
 export const SHARK_FRAMES = 3;
 export const FLICK_FRAME = 2;
 
 function styleFor(p: SpritePalette): MapStyle {
-  return { legend: { b: p.base, l: p.light, k: p.ink, e: p.ink }, outline: p.ink };
-}
-
-function rowsFor(kind: SharkKind, dir: Dir, frame: number): { rows: Rows; mirror: boolean } {
-  const views = SHARK_VIEWS[kind];
-  const f = Math.max(0, Math.min(2, frame)) as 0 | 1 | 2;
-  switch (dir) {
-    case "right":
-      return { rows: views.right[f], mirror: false };
-    case "left":
-      return { rows: views.right[f], mirror: true };
-    case "up":
-      return { rows: views.up[f], mirror: false };
-    case "down":
-      return { rows: views.down[f], mirror: false };
-  }
-}
-
-export function paintShark(kind: SharkKind, dir: Dir, frame: number): PixelBuffer {
-  const { rows, mirror } = rowsFor(kind, dir, frame);
-  return buildMap(rows, styleFor(SHARK_PALETTE[kind]), { mirror });
+  return { legend: { b: p.base, l: p.light, k: p.ink, e: p.ink, w: p.ink }, outline: p.ink, overlay: "w" };
 }
 
 /**
- * The 3×3 dazed eye (D19): a spiral where the face is seen head-on, and a
- * tighter swirl in the cramped side view. `l` is the palette's light.
+ * Tilt a right-facing map nose-up (or nose-down): each column moves one pixel
+ * per `TILT_RUN` columns from the middle, so the head rises and the tail drops.
  */
-const SPIRAL_FRONT: Rows = ["kkk", "klk", "llk"];
-const SPIRAL_SIDE: Rows = ["kkk", "klk", "llk"];
+const TILT_RUN = 5;
+
+export function tiltRows(rows: Rows, tilt: SharkTilt | undefined): Rows {
+  if (!tilt) return rows;
+  const h = rows.length;
+  const w = rows[0]?.length ?? 16;
+  const sign = tilt === "up" ? -1 : 1;
+  const cells = Array.from({ length: h }, () => new Array<string>(w).fill("."));
+  for (let x = 0; x < w; x++) {
+    const dy = sign * Math.round((x - (w - 1) / 2) / TILT_RUN);
+    for (let y = 0; y < h; y++) {
+      const ch = rows[y]?.[x] ?? ".";
+      if (ch === ".") continue;
+      const ty = y + dy;
+      if (ty >= 0 && ty < h) (cells[ty] as string[])[x] = ch;
+    }
+  }
+  return cells.map((r) => r.join(""));
+}
+
+function rowsFor(kind: SharkKind, frame: number, tilt: SharkTilt | undefined): Rows {
+  const f = Math.max(0, Math.min(2, frame)) as 0 | 1 | 2;
+  return tiltRows(SHARK_VIEWS[kind][f], tilt);
+}
+
+export function paintShark(kind: SharkKind, facing: SharkFacing, frame: number, tilt?: SharkTilt): PixelBuffer {
+  return buildMap(rowsFor(kind, frame, tilt), styleFor(SHARK_PALETTE[kind]), { mirror: facing === "left" });
+}
+
+/** The 3×3 dazed eye (D19): a spiral; `l` is the palette's light. */
+const SPIRAL: Rows = ["kkk", "klk", "llk"];
 
 /**
  * A dazed shark: its own silhouette in the seafoam palette with spiral eyes
  * (D19). `warn` keeps the spiral eyes but returns to the shark's own colours,
  * the "coming to" flash of the warning.
  */
-export function paintDazed(kind: SharkKind, dir: Dir, frame: number, warn: boolean): PixelBuffer {
-  const { rows, mirror } = rowsFor(kind, dir, frame % 2);
+export function paintDazed(kind: SharkKind, facing: SharkFacing, frame: number, warn: boolean, tilt?: SharkTilt): PixelBuffer {
+  const rows = rowsFor(kind, frame % 2, tilt);
+  const mirror = facing === "left";
   const p = warn ? SHARK_PALETTE[kind] : DAZED;
   const buf = buildMap(rows, styleFor(p), { mirror });
   const w = rows[0]?.length ?? 16;
-  const spiral = dir === "down" ? SPIRAL_FRONT : SPIRAL_SIDE;
-  for (const eye of find(rows, "e")) {
+  // One spiral per eye: a tall eye (Nub's) is two `e` pixels, spiralled once.
+  const eyes = find(rows, "e").filter((e, i, all) => !all.slice(0, i).some((o) => Math.abs(o.x - e.x) <= 1 && Math.abs(o.y - e.y) <= 2));
+  for (const eye of eyes) {
     const ex = mirror ? w - 1 - eye.x : eye.x;
-    spiral.forEach((line, sy) => {
+    SPIRAL.forEach((line, sy) => {
       for (let sx = 0; sx < 3; sx++) {
         const ch = line[mirror ? 2 - sx : sx];
         const x = ex - 1 + sx;
         const y = eye.y - 1 + sy;
-        if (buf.data[y * buf.w + x] === null || x < 0 || x >= buf.w) continue;
+        if (x < 0 || x >= buf.w || buf.data[y * buf.w + x] === null) continue;
         setPx(buf, x, y, ch === "k" ? INK : p.light);
       }
     });

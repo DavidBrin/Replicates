@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { SHARK_ORDER } from "@/engine";
 
-import { SPRITE_KINDS, allSpriteKeys, atlasSize, paintSprite, sprite, spriteKeyString, type SpriteKey } from "./atlas";
-import { CAT_BODY, CAT_TAIL, DAZED, INK, LOGO, SHARK_PALETTE, onLattice } from "./palette";
+import { SPRITE_KINDS, allSpriteKeys, atlasSize, paintSprite, sprite, spriteKeyString, type SpriteKey, type SpriteKind } from "./atlas";
+import { CAT_BLUSH, CAT_BODY, CAT_TAIL, DAZED, INK, LOGO, SHARK_PALETTE, onLattice } from "./palette";
 import { coloursOf, setCanvasFactory } from "./pixels";
 import { noCanvasFactory, rasterFactory } from "./testing/rasterContext";
 
 const KEYS = allSpriteKeys();
+/** Tidbit's sprites: the swim, faint and cheer frames, her head on the HUD, and the title mascot. */
+const TIDBIT_KINDS: readonly SpriteKind[] = ["cat", "catFaint", "catCheer", "lifeIcon", "mascot"];
 
 describe("the sprite atlas (SPEC §10, §11)", () => {
   beforeEach(() => setCanvasFactory(rasterFactory));
@@ -24,7 +26,8 @@ describe("the sprite atlas (SPEC §10, §11)", () => {
   it("keys every sprite uniquely by kind|palette|dir|frame", () => {
     const strings = KEYS.map(spriteKeyString);
     expect(new Set(strings).size).toBe(strings.length);
-    expect(spriteKeyString({ kind: "shark", palette: "hunter", dir: "up", frame: 2 })).toBe("shark|hunter|up|2");
+    expect(spriteKeyString({ kind: "shark", palette: "hunter", dir: "right", frame: 2 })).toBe("shark|hunter|right|2");
+    expect(spriteKeyString({ kind: "shark", palette: "hunter", dir: "left", frame: 2, tilt: "up" })).toBe("shark|hunter|left|2|up");
   });
 
   it("paints lazily and caches each key once", () => {
@@ -43,15 +46,17 @@ describe("the sprite atlas (SPEC §10, §11)", () => {
     expect(s.runs.length).toBeGreaterThan(10);
   });
 
-  it("draws actors on a 16×16 canvas and tiles on 8×8", () => {
+  it("draws actors on a 16×16 canvas, tiles on 8×8 and the catnip sprig on 10×10", () => {
     for (const key of KEYS) {
       const buf = paintSprite(key);
       if (["cat", "catFaint", "catCheer", "shark", "dazed", "dazedWarn", "returning", "bubble", "treasure"].includes(key.kind)) {
         expect([buf.w, buf.h], spriteKeyString(key)).toEqual([16, 16]);
       }
-      if (["crumb", "catnip", "ink", "lifeIcon", "inkIcon"].includes(key.kind)) {
+      if (["crumb", "ink", "lifeIcon", "inkIcon"].includes(key.kind)) {
         expect([buf.w, buf.h], spriteKeyString(key)).toEqual([8, 8]);
       }
+      // The catnip sprig is 10×10, drawn a pixel up and left so it stands out of its tile.
+      if (key.kind === "catnip") expect([buf.w, buf.h], spriteKeyString(key)).toEqual([10, 10]);
     }
   });
 
@@ -74,20 +79,34 @@ describe("sprite colours (SPEC §8.2)", () => {
   });
 
   it("gives every sprite at most 3 visible colours plus transparent", () => {
-    // Exceptions, each documented: Tidbit is two OBJ palettes (body + tail, lane
-    // 02 §3.2) checked below; the logo is title art, a 4-colour BG palette.
+    // Exceptions, each documented: Tidbit (her HUD head and title mascot too) is three OBJ
+    // palettes sharing the ink (body, tail, blush; lane 02 §3.2), checked
+    // below; the logo is title art, a 4-colour BG palette.
     for (const key of KEYS) {
-      if (key.kind === "cat" || key.kind === "catFaint" || key.kind === "catCheer" || key.kind === "logo") continue;
+      if (TIDBIT_KINDS.includes(key.kind) || key.kind === "logo") continue;
       expect(coloursOf(paintSprite(key)).size, spriteKeyString(key)).toBeLessThanOrEqual(3);
     }
   });
 
-  it("builds Tidbit from exactly two 3-colour palettes that share the ink", () => {
-    const body = new Set([INK, CAT_BODY.base, CAT_BODY.light]);
-    const tail = new Set([INK, CAT_TAIL.base, CAT_TAIL.light]);
-    for (const key of KEYS.filter((k) => k.kind === "cat" || k.kind === "catFaint" || k.kind === "catCheer")) {
-      for (const c of coloursOf(paintSprite(key))) expect(body.has(c) || tail.has(c), `${spriteKeyString(key)} ${c}`).toBe(true);
+  it("builds Tidbit and her mascot from three 3-colour palettes (body, tail, blush) that share the ink", () => {
+    const allowed = new Set([INK, CAT_BODY.base, CAT_BODY.light, CAT_TAIL.base, CAT_TAIL.light, CAT_BLUSH.base, CAT_BLUSH.light]);
+    const keys = KEYS.filter((k) => TIDBIT_KINDS.includes(k.kind));
+    expect(keys.some((k) => k.kind === "mascot")).toBe(true);
+    for (const key of keys) {
+      for (const c of coloursOf(paintSprite(key))) expect(allowed.has(c), `${spriteKeyString(key)} ${c}`).toBe(true);
     }
+  });
+
+  it("draws the title mascot as its own larger sprite, not a scale-up of the 16×16 Tidbit", () => {
+    for (const frame of [0, 1]) {
+      const buf = paintSprite({ kind: "mascot", frame });
+      expect(buf.w).toBeGreaterThanOrEqual(40);
+      expect(buf.h).toBeGreaterThanOrEqual(40);
+      const colours = coloursOf(buf);
+      for (const c of [CAT_BODY.base, CAT_TAIL.base, CAT_BLUSH.base, CAT_BLUSH.light]) expect(colours.has(c), c).toBe(true);
+    }
+    // Frame 1 flicks the fluke: the two frames differ.
+    expect(paintSprite({ kind: "mascot", frame: 1 }).data).not.toEqual(paintSprite({ kind: "mascot", frame: 0 }).data);
   });
 
   it("keeps each logo word to one 4-colour background palette", () => {
@@ -107,14 +126,40 @@ describe("sprite colours (SPEC §8.2)", () => {
     }
   });
 
-  it("gives the four sharks four different silhouettes in every view", () => {
-    for (const dir of ["right", "up", "down"] as const) {
+  it("gives the four sharks four different silhouettes, level and tilted", () => {
+    for (const tilt of [undefined, "up", "down"] as const) {
       const shapes = SHARK_ORDER.map((shark) =>
-        paintSprite({ kind: "shark", palette: shark, dir })
+        paintSprite({ kind: "shark", palette: shark, dir: "right", tilt })
           .data.map((c) => (c === null ? "." : "#"))
           .join(""),
       );
-      expect(new Set(shapes).size, dir).toBe(4);
+      expect(new Set(shapes).size, tilt ?? "level").toBe(4);
+    }
+  });
+
+  it("draws sharks only in side profile: every shark key faces right or left (D21)", () => {
+    for (const key of KEYS.filter((k) => ["shark", "dazed", "dazedWarn", "returning"].includes(k.kind))) {
+      expect(["right", "left"], spriteKeyString(key)).toContain(key.dir);
+    }
+  });
+
+  it("tilts a shark nose-up or nose-down rather than turning it to face the viewer", () => {
+    for (const shark of SHARK_ORDER) {
+      const top = (tilt?: "up" | "down") => {
+        const buf = paintSprite({ kind: "shark", palette: shark, dir: "right", tilt });
+        // The topmost opaque row in the front quarter (the head) and the back quarter (the tail).
+        const rowOf = (x0: number, x1: number) => {
+          for (let y = 0; y < 16; y++) for (let x = x0; x < x1; x++) if (buf.data[y * 16 + x] !== null) return y;
+          return 16;
+        };
+        return { head: rowOf(11, 16), tail: rowOf(0, 5) };
+      };
+      const level = top();
+      const up = top("up");
+      const down = top("down");
+      expect(up.head, `${shark} nose up`).toBeLessThan(level.head);
+      expect(down.head, `${shark} nose down`).toBeGreaterThan(level.head);
+      expect(up.tail, `${shark} tail drops`).toBeGreaterThanOrEqual(level.tail);
     }
   });
 });

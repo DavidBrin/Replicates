@@ -54,7 +54,7 @@ export function drawPortrait(ctx: CanvasRenderingContext2D, portrait: Portrait, 
   const f = Math.floor(frame / 20) % 2;
   if (portrait === "cat") drawSpriteCentred(ctx, { kind: "cat", dir: "down", frame: f }, cx, cy);
   else if (portrait === "catnip") drawSpriteCentred(ctx, { kind: "catnip", frame: f }, cx, cy);
-  else drawSpriteCentred(ctx, { kind: "shark", palette: portrait, dir: "down", frame: f }, cx, cy);
+  else drawSpriteCentred(ctx, { kind: "shark", palette: portrait, dir: "right", frame: f }, cx, cy);
 }
 
 /** A menu in a text box: title, one item per row, ◀ value ▶, the bobbing fish cursor. */

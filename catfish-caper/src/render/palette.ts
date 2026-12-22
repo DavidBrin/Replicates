@@ -110,6 +110,11 @@ const pal = (base: string, light: string, ink: string = INK): SpritePalette => (
 /** Tidbit's two palettes: the tabby body and the fish tail (lane 02 §3.2 OBJ0/OBJ1). */
 export const CAT_BODY = pal("#ff9c31", "#ffefc6");
 export const CAT_TAIL = pal("#39c6b5", "#b5f7e7");
+/**
+ * Tidbit's third palette: the pink of her nose, inner ears and blush, and the
+ * white shine in her eyes (the mascot and the in-game face share it).
+ */
+export const CAT_BLUSH = pal("#ff8c9c", "#ffffff");
 
 export const SHARK_PALETTE: Readonly<Record<SharkKind, SpritePalette>> = {
   hunter: pal("#8c9cc6", "#f7f7ff"),
