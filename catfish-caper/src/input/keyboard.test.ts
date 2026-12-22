@@ -231,3 +231,33 @@ describe("SPEC §9 keyboard: attach and detach", () => {
     expect(kb.drain().dir).toBeNull();
   });
 });
+
+describe("SPEC §9 keyboard: a held key survives a reset", () => {
+  it("restores a held direction from its auto-repeat after reset() without a fresh press", () => {
+    const kb = makeKeyboard();
+    keydown("ArrowLeft");
+    kb.reset();
+    expect(kb.drain().dir).toBeNull();
+    keydown("ArrowLeft", { repeat: true });
+    expect(kb.drain()).toMatchObject({ dir: "left", dirPressed: null });
+    expect(kb.drain().dir).toBe("left");
+    keyup("ArrowLeft");
+    expect(kb.drain().dir).toBeNull();
+  });
+
+  it("does not latch a button tap from the auto-repeat of a button key after reset()", () => {
+    const kb = makeKeyboard();
+    keydown("Space");
+    kb.reset();
+    keydown("Space", { repeat: true });
+    expect(kb.drain().pressed.a).toBe(false);
+  });
+
+  it("still ignores repeats of a key that is already held", () => {
+    const kb = makeKeyboard();
+    keydown("ArrowUp");
+    kb.drain();
+    keydown("ArrowUp", { repeat: true });
+    expect(kb.drain()).toMatchObject({ dir: "up", dirPressed: null });
+  });
+});

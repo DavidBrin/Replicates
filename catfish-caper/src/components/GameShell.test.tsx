@@ -99,6 +99,22 @@ describe("GameShell", () => {
     expect(runner.tap).toHaveBeenCalledWith(108, 136);
   });
 
+  it("taps only for a primary click released inside the canvas", async () => {
+    await mount();
+    const canvas = screen.getByTestId("screen");
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
+      left: 0, top: 0, width: 432, height: 544, right: 432, bottom: 544, x: 0, y: 0, toJSON: () => ({}),
+    });
+    runner.tap.mockClear();
+    fireEvent.pointerUp(canvas, { pointerId: 1, pointerType: "mouse", button: 2, clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, pointerType: "mouse", button: 1, clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, pointerType: "mouse", button: 0, clientX: 900, clientY: 100 });
+    fireEvent.pointerUp(canvas, { pointerId: 1, pointerType: "mouse", button: 0, clientX: 100, clientY: -5 });
+    expect(runner.tap).not.toHaveBeenCalled();
+    fireEvent.pointerUp(canvas, { pointerId: 1, pointerType: "mouse", button: 0, clientX: 100, clientY: 100 });
+    expect(runner.tap).toHaveBeenCalledTimes(1);
+  });
+
   it("feeds the touch source from the D-pad and the buttons", async () => {
     await mount();
     const options = bootGame.mock.calls[0]?.[0] as { touch: { drain(): { dir: string | null; pressed: { a: boolean } } } };

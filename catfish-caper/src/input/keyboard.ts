@@ -108,7 +108,13 @@ export function createKeyboard(target?: Window): KeyboardSource {
     // bound codes are cancelled, so Tab, F-keys and DevTools stay reachable.
     event.preventDefault();
     // OS auto-repeat is not a fresh press; the hub repeats menus itself.
-    if (event.repeat || heldCodes.includes(event.code)) return;
+    if (heldCodes.includes(event.code)) return;
+    // A repeat of a key we no longer track (reset() or blur dropped it while
+    // it stayed physically down) re-registers it as held, but is not a press.
+    if (event.repeat) {
+      heldCodes.push(event.code);
+      return;
+    }
 
     heldCodes.push(event.code);
     if (isDir(binding)) latestDir = binding;

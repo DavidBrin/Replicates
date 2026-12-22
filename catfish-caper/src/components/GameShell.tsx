@@ -119,6 +119,13 @@ export default function GameShell() {
           onPointerUp={(event) => {
             const end = touch.swipeUp(event.pointerId);
             if (end.tracked && end.fired) return;
+            // Only a primary click (or a touch/pen contact) is a tap.
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const inside =
+              event.clientX >= rect.left && event.clientX <= rect.right &&
+              event.clientY >= rect.top && event.clientY <= rect.bottom;
+            if (!inside) return;
             const { x, y } = logical(event);
             runnerRef.current?.tap(x, y);
           }}
