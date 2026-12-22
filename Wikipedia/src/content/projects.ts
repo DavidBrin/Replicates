@@ -256,6 +256,33 @@ export const projects: ProjectInfo[] = [
     ],
   },
   {
+    name: "Catfish Caper",
+    slug: "Catfish_Caper_(game)",
+    tagline: "an original ocean maze-chase, not a rebuild",
+    // An original game, not a replica: this names the genre it belongs to.
+    replicaOf: { name: "the maze-chase genre (an original game, not a replica)", url: "https://en.wikipedia.org/wiki/Maze_game" },
+    folder: "catfish-caper",
+    stack: [
+      "Next.js 16",
+      "canvas renderer with code-drawn pixel art",
+      "pure integer engine",
+      "synthesised Web Audio",
+      "no server",
+    ],
+    testStats: "681 unit and property tests, 16 e2e runs",
+    builtWith: "Four research lanes, five build slices, an art-direction round and one Claude code review",
+    liveUrl: null,
+    screenshots: [
+      "catfish-caper/docs/screenshots/title.png",
+      "catfish-caper/docs/screenshots/play.png",
+      "catfish-caper/docs/screenshots/play-kelp.png",
+      "catfish-caper/docs/screenshots/play-wreck.png",
+      "catfish-caper/docs/screenshots/play-trench.png",
+      "catfish-caper/docs/screenshots/field-guide.png",
+      "catfish-caper/docs/screenshots/play-mobile.png",
+    ],
+  },
+  {
     name: "Verilog",
     slug: "Verilog",
     tagline: "an 8-state Viterbi decoder you can watch think",

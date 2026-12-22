@@ -7,6 +7,58 @@ and research notes.
 
 ---
 
+## [Catfish Caper](catfish-caper) — an original ocean maze-chase, not a rebuild
+
+> **one mercat, four sharks, and not one asset file**
+
+The one original game in a repository of rebuilds. The request was "Pac-Man but
+ocean themed: sharks chase a cat with a fish tail, in a retro cartoon style like
+old Pokémon", so it keeps the maze-chase genre's mechanics and invents the rest:
+Tidbit, an orange tabby with a teal fish tail, swims four hand-made mazes eating
+krill while four sharks hunt her, and catnip turns the tables. It looks and
+sounds like an early-2000s handheld RPG and plays with a keyboard, a gamepad or
+a phone's touch screen.
+
+| Title | Coral Cove, mid-daze | Midnight Drop |
+|---|---|---|
+| <img src="catfish-caper/docs/screenshots/title.png" width="240" alt="Title screen: CATFISH CAPER in coral and cream block letters over deep-blue water, the Tidbit mascot with her teal fish tail under the logo, four sharks chasing a small Tidbit in a line, PRESS START in gold over a sandy seabed"> | <img src="catfish-caper/docs/screenshots/play.png" width="240" alt="The coral Shallows maze during a daze: cream krill in navy lanes, current chevrons along the top corridor, two seafoam dazed sharks, two eaten sharks swimming home as bubble clusters, and the PWR bar in the bottom band"> | <img src="catfish-caper/docs/screenshots/play-trench.png" width="240" alt="The teal Trench maze at level 7: all four sharks in their own colours (slate, violet, green and rust), Tidbit in the top lane, current chevrons and a catnip sprig on each side"> |
+
+**It is a maze-chase, not a copy of one.** The dots, the power item, target-tile
+chasers, scatter and chase waves, the den and the tunnels stay, because they are
+the genre's standard devices; the name, the cast, the mazes, the art, the sounds
+and every tuning number are new, and the decision log records where the line
+sits and why (D1). The four sharks share one steering rule and differ only in
+their target: Gnash aims at the cat, Mallet `3` tiles ahead of her, Jag at the
+Hunter's tile reflected through hers and stretched `1.25×`, and Nub chases from
+afar and backs off inside `6` tiles. Currents, a once-per-life ink cloud and a
+drifting bubble treasure are the ocean's additions.
+
+**The engine is a pure function over integers.** `step(state, maze, input)`
+returns a new state and a list of events; positions are integer counts of
+`1/480`-tile units, the only randomness is a seeded generator in the state, and
+a layering test fails the build on `Math.random`, a clock or a browser import.
+A golden replay pins one whole level to the tick, the score and a 32-bit hash.
+
+**Nothing in the folder is an image, font or sound file.** Every sprite is rows
+of characters through a legend, three colours plus an ink outline on the 15-bit
+RGB555 lattice; the text is a 5×7 bitmap font in code; every menu is drawn on
+the canvas; and the effects and four tunes are synthesised from pulse, wave and
+noise voices built out of Web Audio nodes. The four mazes are ASCII, checked by
+an `11`-rule validator. There is no server: every route is static and high
+scores stay in the browser.
+
+Next.js 16 · canvas renderer with code-drawn pixel art · synthesised chiptune ·
+**681 unit and property tests** · 16 e2e runs across desktop and mobile Chrome ·
+no server, no database. Built from four parallel research lanes, then five
+parallel build slices, then an integration pass, an art-direction round and one
+Claude code review (no critical or high findings; three low ones, fixed).
+
+**Live:** not deployed yet ·
+**[Read the README →](catfish-caper/README.md)** ·
+[Spec](catfish-caper/SPEC.md) · [Decisions](catfish-caper/DECISIONS.md) · [Research](catfish-caper/research)
+
+---
+
 ## [Risk](Risk) — RISK: Global Domination, with the dice in the action log
 
 > **the engine never rolls a die**

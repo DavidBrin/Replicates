@@ -259,6 +259,14 @@ export const leadersMeta: ArticleMeta = {
   lastEdited: "2 October 2026",
 };
 
+export const catfishCaperMeta: ArticleMeta = {
+  slug: projectSlug("Catfish Caper"),
+  title: "Catfish Caper (game)",
+  shortDescription: "An original ocean maze-chase in which four sharks hunt a cat with a fish tail",
+  categories: ["Browser games", "Maze games", "2026 video games"],
+  lastEdited: "21 December 2026",
+};
+
 export const autonomousCarMeta: ArticleMeta = {
   slug: projectSlug("Autonomous Car"),
   title: "Autonomous Car",
@@ -300,4 +308,5 @@ export const articleMetas: ArticleMeta[] = [
   deltaCloudMeta,
   leadersMeta,
   autonomousCarMeta,
+  catfishCaperMeta,
 ];

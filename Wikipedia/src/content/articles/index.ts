@@ -30,6 +30,7 @@ import { agentMemory } from "./agent-memory";
 import { deltaCloud } from "./delta-cloud";
 import { leaders } from "./leaders";
 import { autonomousCar } from "./autonomous-car";
+import { catfishCaper } from "./catfish-caper";
 
 // `Sandbox` (./sandbox.tsx) proved the registry -> primitives pipeline and
 // stays on disk, unregistered, as a reference for future article authoring.
@@ -65,4 +66,5 @@ export const articles: ArticleRegistry = {
   [deltaCloud.meta.slug]: deltaCloud,
   [leaders.meta.slug]: leaders,
   [autonomousCar.meta.slug]: autonomousCar,
+  [catfishCaper.meta.slug]: catfishCaper,
 };

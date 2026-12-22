@@ -3,8 +3,8 @@ import { projects } from "@/content/projects";
 import { articles } from "@/content/articles";
 
 describe("projects.ts <-> articles registry", () => {
-  it("registers twelve portfolio apps and eighteen interactive demos", () => {
-    expect(projects.filter((p) => p.kind !== "demo")).toHaveLength(12);
+  it("registers thirteen portfolio apps and eighteen interactive demos", () => {
+    expect(projects.filter((p) => p.kind !== "demo")).toHaveLength(13);
     expect(projects.filter((p) => p.kind === "demo")).toHaveLength(18);
   });
 
