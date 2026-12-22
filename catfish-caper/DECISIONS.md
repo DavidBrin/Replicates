@@ -286,3 +286,84 @@ per slice. No PR is opened.
 **Why.** The repository's convention is that hobby work lands on `main`
 directly (no branches, no PRs). Parallel slices still need isolation from one
 another, so the branches are temporary and invisible in the final history.
+
+---
+
+## D21 — Sharks are always drawn in side profile
+
+**Decision.** Every shark sprite is a side view facing right or left. A shark
+swimming up or down keeps its profile: it faces the cat's side of the maze (a
+dazed shark faces away, fleeing) and its profile is tilted nose-up or
+nose-down by shearing the map a pixel every five columns. In the den it
+faces the cat, level. The renderer derives the pose from the tick's state
+alone (`sharkPose` in `play.ts`); the engine is unchanged. The top-down and
+head-on views are gone from play, the den, the title, the story, the Field
+Guide, the text-box portraits and the gallery. Mallet's profile shows the
+hammer three-quarters, as an upright bar at the front with a white-rimmed eye
+at each tip; Nub became a small plump shark with a blunt round snout, a tall
+bean eye, a smile, two rounded fins, barbels and an upturned tail.
+
+**Why.** At 16×16 the views from above read as aeroplanes and the head-on
+views as frogs and bugs; the profiles were the only views that read as
+sharks, and the silhouette is what tells the four apart. Facing the cat keeps
+a vertical shark looking like it is hunting her, and a pose derived from state
+keeps the renderer pure (the same state always draws the same frame).
+
+---
+
+## D22 — Calm walls and water, so the sprites and the food read first
+
+**Decision.** Wall interiors are a mostly flat mid-tone inside the outline,
+lit rim and shaded lip, with sparse deliberate details: coral gets a polyp
+bead (a lit pixel over a shaded one) on a loose grid and, on deep blocks, an
+occasional branching sprig; kelp gets broad blades with a lit edge in
+segments; the wreck gets long planks with butt joints far apart. Lane water is
+flat, with a 2-px tick in about one tile in four. The krill is a cream 2×2
+with a pink tail; the catnip is a 10×10 leafy sprig.
+
+**Why.** The first coral texture was dense random knobs and read as brick
+or static, and the caustic ticks sat beside the crumbs and competed with
+them. Handheld mazes of the era keep the background quiet so the actors pop.
+
+---
+
+## D23 — The den is a cave with a rim and a pebble floor
+
+**Decision.** Inside its walls the den is abyss-dark with a 1-px rim in the
+lane blue and a low bank of pebbles along its floor.
+
+**Why.** A flat dark box read as a hole in the screen, and the sharks
+waiting in it had nothing to sit on.
+
+---
+
+## D24 — A dedicated title mascot, and a third palette for Tidbit's face
+
+**Decision.** The title and the first story page show a 50×44 mascot drawn
+for the purpose, not a scale-up of the 16×16 sprite: a round front-on head
+with cheeks wider than the jaw, big eyes with a white shine, a pink nose over
+a small "w" mouth, three tabby stripes on the forehead, ears pink inside,
+whiskers past the outline, cream paws, and a scaled teal tail that curls to
+one side into a forked fluke, which flicks now and then. The 16×16 frames,
+the faint and cheer frames and the life icon follow the same face. Tidbit
+now picks from three 3-colour palettes sharing the ink — the tabby body, the
+fish tail and a blush (pink and white) — where she had two.
+
+**Why.** The 3× scale-up of the old front sprite had an open dark mouth and
+stick whiskers and read as a screaming fox. A pink nose and eye shine are
+what make a cartoon cat face cute at this size, and the handheld lets each
+part of a sprite pick its own palette, as Tidbit's body and tail already did.
+
+---
+
+## D25 — Each attract demo in a session plays a different game
+
+**Decision.** The first attract demo is the fixed-seed level 1 game. Each
+later one starts the next zone's first maze (levels 1, 3, 5, 7, then round
+again) on a seed stepped from the fixed one. The shell picks the seed and the
+level (`attractGame` in `runner.ts`); the engine only ever sees a seed and a
+maze, as for any game.
+
+**Why.** An idle title that replays the identical game every 20 s looks
+broken. Stepping from a fixed seed keeps every demo reproducible, and walking
+the zones shows off all four looks.

@@ -533,14 +533,20 @@ a tap uses `hitTest`.
 1. **Title.**
    - The logo `CATFISH` over `CAPER` in 16 px chunky letters, coral and cream
      with an ink outline.
-   - Tidbit swims across, Gnash's fin two tiles behind her, and bubbles rise.
+   - The Tidbit mascot (§8.3, D24) bobs under the logo and bubbles rise. Now
+     and then Tidbit dashes across with all four sharks in a line behind her,
+     and a school of krill drifts the other way above the seabed.
    - `PRESS START` blinks, and the bottom line reads `AN ORIGINAL GAME · 2026`.
    - START or A opens the main menu, drawn in a text box: `NEW GAME`,
      `FIELD GUIDE`, `HIGH SCORES` and `OPTIONS`.
-   - After 20 s idle the **attract mode** plays level 1 with the autopilot
-     under a `DEMO` banner, silently. Any input returns to the title.
+   - After 20 s idle the **attract mode** plays with the autopilot under a
+     `DEMO` banner, silently. Any input returns to the title. The first demo
+     is level 1 on a fixed seed; each later one in the session starts the next
+     zone's first maze on a new seed, chosen by the shell (D25).
 2. **Story.** Shown on the first `NEW GAME` only (`seenStory`). It is 4–6
-   text-box pages over a seabed scene. A advances, START or B skips.
+   text-box pages over a seabed scene, each staged to its words: the mascot,
+   Tidbit after krill, the four sharks on patrol, Jag and Nub closing in, a
+   catnip sprig and a woozy shark, and a cheer. A advances, START or B skips.
 3. **Zone card.** About 1.5 s: the zone's palette, `ZONE n`, the zone name,
    the maze name and `LEVEL n`. It closes with a tide-wipe transition.
 4. **Play.**
@@ -591,8 +597,9 @@ the binding summary.
 - The context is scaled by `s`, with `imageSmoothingEnabled = false`, and CSS
   `image-rendering: pixelated`.
 - The page is letterboxed in the abyss colour `#081842`.
-- Portrait-first. A landscape phone gets the screen with the touch deck beside
-  it.
+- Portrait-first. A portrait phone gets the screen at the top under an 8 px
+  margin, with the touch deck centred in the room below it. A landscape phone
+  gets the screen with the touch deck beside it.
 
 ### 8.2 Palette rules
 
@@ -601,7 +608,10 @@ the binding summary.
   handheld's own colours convert. It is not `round(c5·255/31)`, which
   lands one step off for some values (`src/render/palette.ts`).
 - Sprites use at most 3 visible colours plus transparent. The ink outline is
-  `#181039`, never pure black.
+  `#181039`, never pure black. Tidbit is the exception the handheld allows:
+  each part of her picks its own 3-colour palette sharing the ink — the tabby
+  body, the fish tail and a blush (pink nose and inner ears, white eye shine)
+  (D24).
 - Flat fills only: no alpha, gradients or rotation.
 - Fades step through 4 palette levels.
 - `src/render/palette.ts` is the only file that spells a hex. A test checks the
@@ -628,16 +638,18 @@ the binding summary.
 | Thing | Size | Frames |
 |---|---|---|
 | Tidbit | 16×16 with a 12×12 body, centred on her tile centre | right, up and down × 2 (swim: tail up or down, mouth open or shut). Left mirrors right. 6 faint frames (belly-up, spin, three bubbles pop). 2 cheer frames |
-| Each shark | 16×16, silhouettes per brief §2 | right, up and down × 2, left mirrored. Fin-flick: a 1-frame fin tilt |
-| Dazed | the shark's silhouette in the dazed palette with spiral eyes | 2 (wobble) |
+| Tidbit mascot | 50×44, title and story art (D24): front-facing, big eyes, pink nose, "w" mouth, a scaled tail curling to a forked fluke | 2 (fluke flick) |
+| Each shark | 16×16, silhouettes per brief §2, **always in side profile** (D21) | right × 2, left mirrored. Swimming up or down keeps the profile, facing the cat's side (a dazed shark faces away), tilted nose-up or nose-down; level in the den. Fin-flick: a 1-frame fin tilt |
+| Dazed | the shark's profile in the dazed palette with spiral eyes, tilted like the shark | 2 (wobble) |
 | Returning | a 10×10 cluster of 4 bubbles carrying a small fin in the shark's colour (no eyes) | 2 |
-| Crumb | 2×2 krill at the tile centre | 1 (a glint on every 4th row optional) |
-| Catnip | 8×8 sprig | 2 (blink) |
+| Crumb | 2×2 cream krill at the tile centre with a 1-px pink tail | 1 (a glint on every 4th row optional) |
+| Catnip | 10×10 leafy sprig (three pointed leaves, lit veins), a pixel up and left of its tile | 2 (blink) |
 | Bubble treasure | a 16×16 bubble with the 10-px treasure inside | 1 per kind, plus a 2-frame wobble |
 | Ink cloud | checkerboard dither of ink over each covered tile (no alpha) | 2 (shimmer) |
 | Current | 2-px chevrons in the lane, drifting 1 px every 8 frames in the flow direction | animated by offset |
-| Walls | 8×8 tiles autotiled from the wall mask, inset 2 px from the lane so lanes read 12 px wide, with a 1-px ink outline and a highlight/shade edge | static, painted once per maze and zone |
-| Water | 8×8 caustic tile: lane water with 2–3 light ticks, shifted 1 px every 20 frames over an 8-step ping-pong (lane 02 §2 row 1) | animated by offset |
+| Walls | 8×8 tiles autotiled from the wall mask, inset 2 px from the lane so lanes read 12 px wide, with a 1-px ink outline and a highlight/shade edge. Inside, a mostly flat mid-tone with sparse, deliberate detail (D22): coral polyp beads and branching sprigs, broad kelp blades, long hull planks, trench cobbles | static, painted once per maze and zone |
+| Water | calm lane water: about one tile in four carries one 2-px mid-blue tick (one in sixteen a caustic glint), shifted 1 px every 20 frames over an 8-step ping-pong (lane 02 §2 row 1, D22) | animated by offset |
+| Den | a dark cave (D23): abyss fill, a 1-px lane-blue rim inside its walls, a low pebble bank along its floor | static |
 | Den door | a 2-px horizontal bar in UI teal | 1 |
 | Lives, ink, bonus icons | 8×8 | 1 |
 
@@ -696,7 +708,8 @@ When `reduceEffects` is on (`AUTO` follows `prefers-reduced-motion`):
 - the level clear does a single palette step;
 - daze warning swaps happen every 30 frames;
 - there is no screen shake (there is none anyway);
-- transitions become a 4-step fade;
+- transitions become a 4-step palette fade: every colour on screen steps
+  toward the abyss together, snapped to the lattice (no dither);
 - the text box shows its text at once.
 
 Normal blink rates stay ≤ 3 Hz (WCAG 2.3.1): catnip and daze-warning swaps are
