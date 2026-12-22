@@ -157,18 +157,18 @@ const GNASH: Views = {
 const MALLET_R: Rows = [
   "................",
   "................",
-  "............bb..",
-  "......b.....beb.",
-  "b....bb.....bbb.",
-  "bb..bbbb....bbb.",
-  ".bbbbbbbbbbbbbb.",
+  "......b.........",
+  ".....bb.........",
+  "b...bbbb........",
+  "bb.bbbbbbb..bbb.",
+  ".bbbbbbbbbbbbeb.",
   "..bbbbbbbbbbbbb.",
-  "..bbbbbbbbbbbbb.",
-  "..bblllllllbbbb.",
-  ".bb.lllllllkbbb.",
-  "bb.....bb...bbb.",
-  "b...........beb.",
-  "............bb..",
+  "..bbllllllllkkb.",
+  ".bb..llllll.bbb.",
+  "bb....bb........",
+  "b...............",
+  "................",
+  "................",
   "................",
   "................",
 ];
@@ -196,14 +196,14 @@ const MALLET: Views = {
   right: [
     MALLET_R,
     patch(MALLET_R, {
-      4: ".....bb.....bbb.",
-      5: "b...bbbb....bbb.",
-      6: "bbbbbbbbbbbbbbb.",
-      10: "bbb.lllllllkbbb.",
-      11: "bb.....bb...bbb.",
-      12: "b...........beb.",
+      4: "....bbbb........",
+      5: "b..bbbbbbb..bbb.",
+      6: "bbbbbbbbbbbbbeb.",
+      9: "bbb..llllll.bbb.",
+      10: "b.....bb........",
+      11: "................",
     }),
-    patch(MALLET_R, { 3: ".....b......beb.", 4: "b....bb.....bbb." }),
+    patch(MALLET_R, { 2: ".....b..........", 3: "....bb.........." }),
   ],
   up: [MALLET_UP, patch(MALLET_UP, TAIL_LEFT), patch(MALLET_UP, { 2: R(0, "bbbbbbbbbbbbbb"), 3: R(0, "ebbbbbbbbbbbbe") })],
   down: [
@@ -312,20 +312,20 @@ const JAG_R_B: Rows = [
 const JAG_UP: Rows = [
   R(),
   R(7, "bb"),
-  R(6, "bbbb"),
-  R(6, "bbbb"),
-  R(5, "kbbbbk"),
-  R(5, "bkbbkb"),
-  R(5, "kbbbbk"),
-  R(3, "bbbkbbkbbb"),
-  R(2, "bb", 5, "kbbbbk", 11, "bb"),
-  R(6, "bbbb"),
-  R(6, "kbbk"),
   R(7, "bb"),
+  R(6, "bbbb"),
+  R(6, "bkkb"),
+  R(6, "bbbb"),
+  R(3, "bbbbbbbbbb"),
+  R(2, "bb", 6, "bkkb", 12, "bb"),
+  R(2, "b", 6, "bbbb", 13, "b"),
+  R(6, "bkkb"),
   R(7, "bb"),
-  R(6, "bb"),
-  R(4, "bbb", 9, "bb"),
-  R(3, "bb"),
+  R(7, "kk"),
+  R(7, "bb"),
+  R(6, "bbbb"),
+  R(4, "bbb", 9, "bbb"),
+  R(),
 ];
 
 const JAG_DOWN: Rows = [
@@ -351,8 +351,8 @@ const JAG: Views = {
   right: [JAG_R, JAG_R_B, patch(JAG_R, { 4: R(1, "bb", 6, "bb"), 5: R(1, "bbb", 5, "bbbbb") })],
   up: [
     JAG_UP,
-    patch(JAG_UP, { 12: R(8, "bb"), 13: R(8, "bb"), 14: R(6, "bb", 9, "bbb"), 15: R(11, "bb") }),
-    patch(JAG_UP, { 1: R(6, "bb"), 2: R(5, "bbbb") }),
+    patch(JAG_UP, { 12: R(8, "bb"), 13: R(7, "bbbb"), 14: R(5, "bbb", 10, "bbb") }),
+    patch(JAG_UP, { 1: R(6, "bb"), 2: R(6, "bb") }),
   ],
   down: [
     JAG_DOWN,
@@ -389,16 +389,16 @@ const NUB_UP: Rows = [
   R(),
   R(6, "bbbb"),
   R(5, "bbbbbb"),
-  R(5, "bbkbbb"),
-  R(3, "bbbbbbbbbb"),
-  R(2, "bb", 5, "bbbbbb", 11, "bb"),
-  R(6, "bkbb"),
+  R(5, "bbbbbb"),
+  R(4, "bbbbbbbb"),
+  R(2, "bbbbbbbbbbbb"),
+  R(1, "bbb", 5, "bbbbbb", 12, "bbb"),
+  R(1, "b", 5, "bbbbbb", 14, "b"),
   R(6, "bbbb"),
   R(7, "bb"),
-  R(7, "bb"),
-  R(7, "bb"),
-  R(7, "bbb"),
-  R(8, "bbb"),
+  R(6, "bbbb"),
+  R(5, "bb", 9, "bb"),
+  R(),
   R(),
 ];
 
@@ -435,8 +435,8 @@ const NUB: Views = {
   ],
   up: [
     NUB_UP,
-    patch(NUB_UP, { 13: R(6, "bbb"), 14: R(5, "bbb") }),
-    patch(NUB_UP, { 5: R(5, "bkbbbb"), 8: R(6, "kbbb") }),
+    patch(NUB_UP, { 12: R(7, "bbbb"), 13: R(6, "bb", 10, "bb") }),
+    patch(NUB_UP, { 3: R(5, "bbbb"), 4: R(5, "bbbbb") }),
   ],
   down: [
     NUB_DOWN,
@@ -485,7 +485,7 @@ export function paintShark(kind: SharkKind, dir: Dir, frame: number): PixelBuffe
  * tighter swirl in the cramped side view. `l` is the palette's light.
  */
 const SPIRAL_FRONT: Rows = ["kkk", "klk", "llk"];
-const SPIRAL_SIDE: Rows = ["lkl", "klk", "lkl"];
+const SPIRAL_SIDE: Rows = ["kkk", "klk", "llk"];
 
 /**
  * A dazed shark: its own silhouette in the seafoam palette with spiral eyes
