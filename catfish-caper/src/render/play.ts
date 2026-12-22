@@ -200,7 +200,7 @@ export function drawPlayField(ctx: CanvasRenderingContext2D, view: PlayView): vo
   if (state.phase === "ready") drawReadyBox(ctx, maze);
 
   drawTopHud(ctx, state.score, view.hiScore);
-  drawBottomHud(ctx, state);
+  drawBottomHud(ctx, state, view.treasures);
 }
 
 /** The ready box: "SWIM!" centred just below the den (SPEC §7.4). */

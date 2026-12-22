@@ -27,6 +27,7 @@
  * attaches and disposes this object.
  */
 import type {
+  BonusKind,
   Dir,
   GameEvent,
   GameState,
@@ -148,6 +149,8 @@ interface Session {
   prev: GameState;
   maze: Maze;
   effects: Effect[];
+  /** Bubble treasures collected this game, oldest first (SPEC §8.4's HUD row). */
+  treasures: BonusKind[];
 }
 
 export interface Runner {
@@ -296,7 +299,7 @@ export function createRunner(deps: RunnerDeps): Runner {
   function newSession(seed: number): Session {
     const maze = mazeFor(1);
     const state = engine.createGame({ seed, maze });
-    return { state, prev: state, maze, effects: [] };
+    return { state, prev: state, maze, effects: [], treasures: [] };
   }
 
   /* -------------------------------------------------------- dispatch -- */
@@ -317,7 +320,7 @@ export function createRunner(deps: RunnerDeps): Runner {
         if (game) {
           const maze = mazeFor(game.state.level + 1);
           const state = engine.advanceLevel(game.state, maze);
-          game = { state, prev: state, maze, effects: [] };
+          game = { state, prev: state, maze, effects: [], treasures: game.treasures };
         }
         break;
       case "endGame":
@@ -371,6 +374,9 @@ export function createRunner(deps: RunnerDeps): Runner {
     session.prev = session.state;
     session.state = result.state;
     session.effects = stepEffects(session.effects, result.events, result.state, effectSeed++);
+    for (const event of result.events) {
+      if (event.type === "bonusEaten") session.treasures = [...session.treasures, event.kind].slice(-6);
+    }
     return result.events;
   }
 
@@ -461,6 +467,7 @@ export function createRunner(deps: RunnerDeps): Runner {
       frame: scene.frame,
       effects: session.effects,
       reduceEffects: reduceEffects(),
+      treasures: session.treasures,
     };
   }
 
@@ -562,15 +569,17 @@ export function createRunner(deps: RunnerDeps): Runner {
       const onBlur = () => blur();
       const onVisibility = () => runner.visibility(win.document.visibilityState === "hidden");
       const unlock = () => audio.unlock();
+      // A touch's pointerdown is not a user activation in Chromium (its
+      // pointerup and touchend are), so a phone's first tap would otherwise
+      // stay silent. unlock() is idempotent, so listening to all is free.
+      const gestures = ["keydown", "pointerdown", "pointerup", "touchend"] as const;
       win.addEventListener("blur", onBlur);
       win.document.addEventListener("visibilitychange", onVisibility);
-      win.addEventListener("keydown", unlock);
-      win.addEventListener("pointerdown", unlock);
+      for (const g of gestures) win.addEventListener(g, unlock);
       return () => {
         win.removeEventListener("blur", onBlur);
         win.document.removeEventListener("visibilitychange", onVisibility);
-        win.removeEventListener("keydown", unlock);
-        win.removeEventListener("pointerdown", unlock);
+        for (const g of gestures) win.removeEventListener(g, unlock);
       };
     },
     freeze(on) {

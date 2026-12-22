@@ -596,7 +596,10 @@ the binding summary.
 
 ### 8.2 Palette rules
 
-- Every hex sits on the RGB555 lattice: each channel is `round(c5·255/31)`.
+- Every hex sits on the RGB555 lattice: each channel is a 5-bit value
+  `c5` widened by bit replication, `(c5 << 3) | (c5 >> 2)`, the way the
+  handheld's own colours convert. It is not `round(c5·255/31)`, which
+  lands one step off for some values (`src/render/palette.ts`).
 - Sprites use at most 3 visible colours plus transparent. The ink outline is
   `#181039`, never pure black.
 - Flat fills only: no alpha, gradients or rotation.

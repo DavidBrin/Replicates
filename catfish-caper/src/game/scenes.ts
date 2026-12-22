@@ -752,11 +752,18 @@ function guideIntent(step: Step, screen: Extract<Screen, { kind: "guide" }>, int
   if (intent.kind === "b" || intent.kind === "start") {
     return emit(withScreen(step, titleMenu(1)), { type: "ui", sound: "back" });
   }
-  if (intent.kind === "dir") {
-    if (intent.dir === "left" && screen.page > 0) return turn(screen.page - 1);
-    if (intent.dir === "right" && screen.page + 1 < pages.length) return turn(screen.page + 1);
-    return step;
+  // The renderer's page arrows hit-test as an adjust on "the page" (index 0).
+  const turnBy =
+    intent.kind === "dir" && (intent.dir === "left" || intent.dir === "right")
+      ? intent.dir === "left" ? -1 : 1
+      : intent.kind === "tap" && intent.target?.kind === "menuAdjust"
+        ? intent.target.delta
+        : null;
+  if (turnBy !== null) {
+    const page = screen.page + turnBy;
+    return page >= 0 && page < pages.length ? turn(page) : step;
   }
+  if (intent.kind === "dir") return step;
   if (!isAdvance(intent) && intent.kind !== "tap") return step;
   const lines = guideLines(env, screen.page, screen.box);
   if (typing(screen.type, lines, env)) return withScreen(step, { ...screen, type: { ...screen.type, full: true } });
@@ -898,7 +905,7 @@ export function screenView(screen: Screen, frame: number, data: SceneViewData): 
       return {
         kind: "options",
         frame,
-        menu: { title: "OPTIONS", items: optionItems(data.settings, screen.confirm), index: screen.index },
+        menu: { items: optionItems(data.settings, screen.confirm), index: screen.index },
       };
     case "guide": {
       const pages = data.content.guidePages;
@@ -942,6 +949,7 @@ export function sceneView(scene: SceneState, data: SceneViewData): FrameView {
   return {
     scene: screenView(scene.screen, scene.frame, data),
     transition: tr ? { kind: tr.kind, t: Math.min(1, tr.tick / TRANSITION_TICKS) } : null,
+    reduceEffects: data.reduceEffects,
   };
 }
 

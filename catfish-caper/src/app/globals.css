@@ -203,6 +203,33 @@ body {
   box-shadow: none;
 }
 
+/* A small arrow on each arm, so the pad reads as a pad before it is pressed. */
+.cc-dpad-arm::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+}
+.cc-dpad-up::after {
+  border-bottom: 9px solid var(--cc-teal-dark);
+  transform: translate(-50%, -85%);
+}
+.cc-dpad-down::after {
+  border-top: 9px solid var(--cc-teal-dark);
+  transform: translate(-50%, -15%);
+}
+.cc-dpad-left::after {
+  border-right: 9px solid var(--cc-teal-dark);
+  transform: translate(-85%, -50%);
+}
+.cc-dpad-right::after {
+  border-left: 9px solid var(--cc-teal-dark);
+  transform: translate(-15%, -50%);
+}
+
 .cc-dpad[data-dir="up"] .cc-dpad-up,
 .cc-dpad[data-dir="down"] .cc-dpad-down,
 .cc-dpad[data-dir="left"] .cc-dpad-left,

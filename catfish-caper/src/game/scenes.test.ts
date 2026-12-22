@@ -420,6 +420,13 @@ describe("Field Guide (SPEC §7.7)", () => {
     expect(run(guide, [RIGHT, RIGHT]).scene.screen).toMatchObject({ page: 1 });
   });
 
+  it("turns pages when the drawn page arrows are tapped", () => {
+    const arrow = (delta: -1 | 1) => press({ kind: "tap", target: { kind: "menuAdjust", index: 0, delta } });
+    expect(run(guide, [arrow(1)]).scene.screen).toMatchObject({ page: 1, box: 0 });
+    expect(run(guide, [arrow(1), arrow(-1)]).scene.screen).toMatchObject({ page: 0, box: 0 });
+    expect(run(guide, [arrow(-1)]).scene).toEqual(guide);
+  });
+
   it("steps through a page's boxes with A, then on to the next page, then back to the menu", () => {
     const s1 = run(guide, [A]).scene; // reveal
     const s2 = run(s1, [A]).scene; // box 2
@@ -518,6 +525,11 @@ describe("the frame view", () => {
   it("passes the transition through with t running 0 to 1", () => {
     const opened = run(INITIAL_SCENE, [A, A, ...ticks(15)]).scene;
     expect(sceneView(opened, viewData()).transition).toEqual({ kind: "bubbles", t: 0.5 });
+  });
+
+  it("tells the renderer whether effects are reduced on every screen", () => {
+    expect(sceneView(INITIAL_SCENE, { ...viewData(), reduceEffects: true }).reduceEffects).toBe(true);
+    expect(sceneView(INITIAL_SCENE, viewData()).reduceEffects).toBe(false);
   });
 
   it("shows text boxes whole when effects are reduced (SPEC §8.7)", () => {

@@ -2,9 +2,9 @@
  * The HUD bands (SPEC §8.4): SCORE and HI above the maze; lives, the ink
  * icon, the level or the PWR bar, and the treasure row below it.
  */
-import { tuningFor, type GameState } from "@/engine";
+import { tuningFor, type BonusKind, type GameState } from "@/engine";
 
-import { BONUS_KINDS, drawSprite } from "./atlas";
+import { drawSprite } from "./atlas";
 import { drawText, drawTextRight } from "./font";
 import { HUD, INK } from "./palette";
 import { rect } from "./pixels";
@@ -28,16 +28,12 @@ export function dazeTiming(level: number): { ticks: number; warn: number } {
 }
 
 /**
- * The treasure row: GameState does not record which treasures were caught,
- * so the row is the level history — the kinds of the last six levels — as
- * the genre's bonus row traditionally is.
+ * The treasure row (SPEC §8.4): the last six bubble treasures the cat
+ * collected. The shell keeps the list (GameState does not), so a game where
+ * nothing was caught shows an empty row.
  */
-export function treasureRow(level: number): (typeof BONUS_KINDS)[number][] {
-  const out: (typeof BONUS_KINDS)[number][] = [];
-  for (let l = Math.max(1, level - 5); l <= level; l++) {
-    out.push(BONUS_KINDS[Math.min(l, BONUS_KINDS.length) - 1] as (typeof BONUS_KINDS)[number]);
-  }
-  return out;
+export function treasureRow(collected: readonly BonusKind[] = []): BonusKind[] {
+  return collected.slice(-6);
 }
 
 function pad(n: number, width: number): string {
@@ -46,13 +42,13 @@ function pad(n: number, width: number): string {
 
 export function drawTopHud(ctx: CanvasRenderingContext2D, score: number, hiScore: number): void {
   rect(ctx, 0, 0, SCREEN_W, 16, HUD.band);
-  drawText(ctx, "SCORE", 8, 1, HUD.label);
+  drawText(ctx, "SCORE", 8, 0, HUD.label);
   drawTextRight(ctx, pad(score, 7), 64, 8, HUD.gold);
-  drawTextRight(ctx, "HI", SCREEN_W - 8, 1, HUD.label);
+  drawTextRight(ctx, "HI", SCREEN_W - 8, 0, HUD.label);
   drawTextRight(ctx, pad(Math.max(hiScore, score), 7), SCREEN_W - 8, 8, HUD.gold);
 }
 
-export function drawBottomHud(ctx: CanvasRenderingContext2D, state: GameState): void {
+export function drawBottomHud(ctx: CanvasRenderingContext2D, state: GameState, treasures: readonly BonusKind[] = []): void {
   const y = HUD_BOTTOM_Y;
   rect(ctx, 0, y, SCREEN_W, 16, HUD.band);
   const lives = Math.max(0, Math.min(4, state.lives));
@@ -73,7 +69,7 @@ export function drawBottomHud(ctx: CanvasRenderingContext2D, state: GameState): 
     drawText(ctx, String(state.level), 96, y + 4, HUD.gold);
   }
 
-  const row = treasureRow(state.level);
+  const row = treasureRow(treasures);
   row.forEach((kind, i) => {
     const x = SCREEN_W - 4 - 12 * (row.length - i) - 2;
     drawSprite(ctx, { kind: "treasure", palette: kind }, x, y);

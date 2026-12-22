@@ -185,6 +185,24 @@ describe("driving a game", () => {
     expect(later.scene.view.effects).toContainEqual({ kind: "inkPuff", at: { x: 2, y: 2 }, age: 1 });
   });
 
+  it("keeps the last six treasures collected for the HUD row, across levels", () => {
+    const runner = make();
+    toPlay(runner);
+    const kinds = ["shell", "starfish", "sandDollar", "seahorse", "crab", "puffer", "anchor"] as const;
+    for (const kind of kinds) {
+      engine.queue({ type: "bonusEaten", kind, points: 100, at: { x: 1, y: 1 } });
+      runner.advance(1);
+    }
+    const frame = runner.lastFrame;
+    if (frame?.scene.kind !== "play") throw new Error("not in play");
+    expect(frame.scene.view.treasures).toEqual(kinds.slice(1));
+    engine.queue({ type: "levelCleared", level: 1, bonus: 800 });
+    runner.advance(1 + 120 + 180 + TRANSITION_TICKS + ZONE_CARD_TICKS + TRANSITION_TICKS);
+    const next = runner.lastFrame;
+    if (next?.scene.kind !== "play") throw new Error("not in play");
+    expect(next.scene.view.treasures).toEqual(kinds.slice(1));
+  });
+
   it("does not vibrate when VIBRATE is off", () => {
     const runner = make();
     settings.write({ ...settings.current, haptics: false });
@@ -277,6 +295,15 @@ describe("pausing on blur (SPEC §5)", () => {
     detach();
     window.dispatchEvent(new KeyboardEvent("keydown", { code: "Space" }));
     expect(audio.unlock).toHaveBeenCalledTimes(1);
+  });
+
+  it("also unlocks on a touch's pointerup and touchend, which are the gestures a phone counts", () => {
+    const runner = make();
+    const detach = runner.attach(window);
+    window.dispatchEvent(new Event("pointerup"));
+    window.dispatchEvent(new Event("touchend"));
+    expect(audio.unlock).toHaveBeenCalledTimes(2);
+    detach();
   });
 });
 

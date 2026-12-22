@@ -89,6 +89,12 @@ describe("debug cheats", () => {
     expect(setScore(state, 12345).score).toBe(12345);
   });
 
+  it("counts the extra lives a cheated score has already earned, so none arrives late", () => {
+    expect(setScore(state, 9_999).extraLivesAwarded).toBe(0);
+    expect(setScore(state, 25_000).extraLivesAwarded).toBe(1);
+    expect(setScore(state, 85_000).extraLivesAwarded).toBe(3);
+  });
+
   it("clears all but the nearest crumbs and every catnip, keeping the counters true", () => {
     const s = clearFood(state, maze, 3);
     expect(s.crumbsLeft).toBe(3);

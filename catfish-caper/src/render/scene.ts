@@ -117,6 +117,11 @@ export interface PlayView {
   readonly effects: readonly Effect[];
   /** SPEC §8.7: no flashes, no screen shake, slower blinks. */
   readonly reduceEffects: boolean;
+  /**
+   * SPEC §8.4: the bubble treasures collected this game, oldest first (the
+   * HUD shows the last 6). Optional (added in integration); absent means none.
+   */
+  readonly treasures?: readonly BonusKind[];
 }
 
 export type PlayOverlay =

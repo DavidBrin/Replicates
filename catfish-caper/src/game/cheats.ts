@@ -26,8 +26,17 @@ export function setLives(state: GameState, lives: number): GameState {
   return { ...state, lives: Math.max(0, Math.floor(lives)) };
 }
 
+/**
+ * The score, with the extra lives it would have paid already counted as paid
+ * (SPEC §3.11: 10,000, 40,000, then every 40,000), so the next tick does not
+ * hand out a surprise life and a test that sets up a last life keeps it last.
+ */
 export function setScore(state: GameState, score: number): GameState {
-  return { ...state, score: Math.max(0, Math.floor(score)) };
+  const next = Math.max(0, Math.floor(score));
+  const threshold = (n: number) => (n === 0 ? 10_000 : 40_000 * n);
+  let awarded = 0;
+  while (next >= threshold(awarded)) awarded++;
+  return { ...state, score: next, extraLivesAwarded: Math.max(state.extraLivesAwarded, awarded) };
 }
 
 /**
