@@ -36,6 +36,7 @@ describe("projects.ts <-> articles registry", () => {
     "Island_Empire_(replica)",
     "Risk_(replica)",
     "Leaders_(game)",
+    "Catfish_Caper_(game)",
     "Verilog",
     "Nocturnal_Neuro",
     "Signals_and_Systems_Lab",

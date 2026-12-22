@@ -271,7 +271,7 @@ export const projects: ProjectInfo[] = [
     ],
     testStats: "681 unit and property tests, 16 e2e runs",
     builtWith: "Four research lanes, five build slices, an art-direction round and one Claude code review",
-    liveUrl: null,
+    liveUrl: "https://catfish-caper-david.vercel.app",
     screenshots: [
       "catfish-caper/docs/screenshots/title.png",
       "catfish-caper/docs/screenshots/play.png",

@@ -53,7 +53,7 @@ no server, no database. Built from four parallel research lanes, then five
 parallel build slices, then an integration pass, an art-direction round and one
 Claude code review (no critical or high findings; three low ones, fixed).
 
-**Live:** not deployed yet ·
+**Live: [catfish-caper-david.vercel.app](https://catfish-caper-david.vercel.app)** ·
 **[Read the README →](catfish-caper/README.md)** ·
 [Spec](catfish-caper/SPEC.md) · [Decisions](catfish-caper/DECISIONS.md) · [Research](catfish-caper/research)
 

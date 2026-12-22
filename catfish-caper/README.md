@@ -16,7 +16,7 @@ a keyboard, a gamepad or a phone's touch screen: an endless run of levels
 across four zones, an attract mode, an opening story, an eleven-page Field
 Guide and a local top-ten table.
 
-**Live:** not deployed yet
+**Live: [catfish-caper-david.vercel.app](https://catfish-caper-david.vercel.app)**
 
 | Title | Coral Cove, mid-daze | Midnight Drop |
 |---|---|---|
