@@ -50,7 +50,11 @@ export default function GameShell() {
     const fit = () => {
       const rect = box.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      const f = fitScreen(rect.width, rect.height, dpr);
+      // The box's top padding (a small margin over the screen on a phone) is not room to scale into.
+      const padTop = Number.parseFloat(window.getComputedStyle(box).paddingTop) || 0;
+      const f = fitScreen(rect.width, rect.height - padTop, dpr);
+      // The room left under the screen: the portrait deck centres itself in it (globals.css).
+      shell.style.setProperty("--cc-spare", `${Math.max(0, Math.floor(rect.height - padTop - f.cssH))}px`);
       if (canvas.width !== f.backingW || canvas.height !== f.backingH) {
         canvas.width = f.backingW;
         canvas.height = f.backingH;

@@ -32,14 +32,31 @@ type SceneOf<K extends Scene["kind"]> = Extract<Scene, { kind: K }>;
 
 const SEABED_Y = 236;
 
-/** Tidbit swims across the title with Gnash two tiles behind her (SPEC §7.1). */
-function drawChase(ctx: CanvasRenderingContext2D, frame: number, y: number): void {
-  const span = SCREEN_W + 80;
-  const x = (Math.floor(frame * 0.6) % span) - 24;
+/** The title mascot (D24), centred on (cx, cy); its fluke flicks now and then. */
+function drawMascot(ctx: CanvasRenderingContext2D, cx: number, cy: number, frame: number): void {
+  const flick = Math.floor(frame / 12) % 8 === 7 ? 1 : 0;
+  drawSpriteCentred(ctx, { kind: "mascot", frame: flick }, cx, cy);
+}
+
+/** The title parade's period in frames: Tidbit and the four sharks cross, then a pause. */
+const PARADE_PERIOD = 640;
+
+/**
+ * Now and then Tidbit dashes across the title with all four sharks in a line
+ * behind her (SPEC §7.1), and a school of krill drifts the other way lower
+ * down. Started part-way through, so the opening frames already show the line.
+ */
+function drawParade(ctx: CanvasRenderingContext2D, frame: number, y: number): void {
+  const t = (frame + 230) % PARADE_PERIOD;
+  const lead = Math.floor(t * 0.75) - 20;
   const f = Math.floor(frame / 8) % 2;
   const bob = Math.floor(frame / 16) % 2;
-  drawSpriteCentred(ctx, { kind: "cat", dir: "right", frame: f }, x, y + bob);
-  drawSpriteCentred(ctx, { kind: "shark", palette: "hunter", dir: "right", frame: f }, x - 22, y + 1 - bob);
+  drawSpriteCentred(ctx, { kind: "cat", dir: "right", frame: f }, lead, y + bob);
+  SHARK_ORDER.forEach((kind, i) => {
+    drawCruiser(ctx, kind, lead - 34 - i * 22, y + 1 - ((bob + i) % 2), frame, false);
+  });
+  const k = (frame + 500) % 900;
+  drawKrillSchool(ctx, SCREEN_W + 20 - Math.floor(k * 0.3), 216, frame, 2);
 }
 
 function drawLogo(ctx: CanvasRenderingContext2D, y: number): void {
@@ -63,16 +80,18 @@ function drawTitle(ctx: CanvasRenderingContext2D, scene: SceneOf<"title">, reduc
     }
     return;
   }
+  const f = reduce ? 0 : frame;
   drawSea(ctx, frame, { zone: "shallows", surface: true, seabedY: SEABED_Y, bubbles: true, still: reduce });
-  drawLogo(ctx, 24);
-  // The mascot: Tidbit, big, bobbing under the logo.
-  const bob = reduce ? 0 : Math.floor(frame / 24) % 2;
-  drawSpriteCentred(ctx, { kind: "cat", dir: "down", frame: reduce ? 0 : Math.floor(frame / 48) % 2 }, SCREEN_W / 2, 98 + bob * 2, 3);
-  drawChase(ctx, reduce ? 60 : frame, 138);
+  // The parade crosses only while the title is bare: never behind the menu.
+  if (!reduce && !scene.menu) drawParade(ctx, f, 148);
+  drawLogo(ctx, 18);
+  // The mascot bobs gently under the logo.
+  const bob = reduce ? 0 : [0, 1, 2, 1][Math.floor(frame / 20) % 4] as number;
+  drawMascot(ctx, SCREEN_W / 2, 100 + bob, f);
   if (scene.menu) {
     drawMenu(ctx, scene.menu, layoutMenu(scene.menu, TITLE_MENU), frame);
   } else if (reduce || Math.floor(frame / 30) % 2 === 0) {
-    drawTextCentred(ctx, "PRESS START", SCREEN_W / 2, 176, HUD.text, { shadow: INK });
+    drawTextCentred(ctx, "PRESS START", SCREEN_W / 2, 178, HUD.gold, { shadow: INK });
   }
   rect(ctx, 0, SCREEN_H - 14, SCREEN_W, 14, HUD.band);
   drawTextCentred(ctx, "AN ORIGINAL GAME · 2026", SCREEN_W / 2, SCREEN_H - 11, HUD.label);
@@ -104,28 +123,79 @@ function drawZoneCard(ctx: CanvasRenderingContext2D, scene: SceneOf<"zoneCard">,
 
 /* ------------------------------------------------------------- story --- */
 
-/** Who appears on each story page: a cast that grows as the tale goes on. */
+/** A shark cruising in profile, swimming one way or the other, its tail beating. */
+function drawCruiser(ctx: CanvasRenderingContext2D, kind: SharkKind, x: number, y: number, frame: number, left: boolean, scale = 1): void {
+  const f = Math.floor((frame + kind.length * 5) / 10) % 2;
+  drawSpriteCentred(ctx, { kind: "shark", palette: kind, dir: left ? "left" : "right", frame: f }, x, y, scale);
+}
+
+/** A loose school of krill drifting along, each wiggling on its own beat. */
+function drawKrillSchool(ctx: CanvasRenderingContext2D, x: number, y: number, frame: number, scale = 2): void {
+  const SCHOOL: readonly (readonly [number, number])[] = [
+    [0, 0],
+    [12, -6],
+    [22, 3],
+    [8, 9],
+    [30, -3],
+    [19, -12],
+  ];
+  SCHOOL.forEach(([dx, dy], i) => {
+    const wiggle = Math.floor((frame + i * 13) / 16) % 2;
+    const glint = Math.floor((frame + i * 29) / 40) % 4 === 0 ? 1 : 0;
+    drawSpriteCentred(ctx, { kind: "crumb", frame: glint }, x + dx * (scale / 2), y + (dy + wiggle) * (scale / 2), scale);
+  });
+}
+
+/** Each story page staged to its words (STORY_PAGES in content/text.ts). */
 function drawStoryStage(ctx: CanvasRenderingContext2D, page: number, frame: number): void {
   const f = Math.floor(frame / 10) % 2;
   const bob = Math.floor(frame / 20) % 2;
-  const stage = page % 6;
-  if (stage === 0 || stage === 4) {
-    drawSpriteCentred(ctx, { kind: "cat", dir: "down", frame: f }, SCREEN_W / 2, 150 + bob, 2);
+  const cx = SCREEN_W / 2;
+  switch (page % 6) {
+    case 0: {
+      // "Far below the waves lives Tidbit the mercat": the mascot, at home on the seabed.
+      drawMascot(ctx, cx, 118 + bob, frame);
+      return;
+    }
+    case 1: {
+      // "Half tabby, half fish, all appetite for krill!": she swims at a school of krill.
+      const x = 44 + (Math.floor(frame / 3) % 24);
+      drawSpriteCentred(ctx, { kind: "cat", dir: "right", frame: f }, x, 120 + bob, 3);
+      drawKrillSchool(ctx, 140, 118, frame, 3);
+      return;
+    }
+    case 2: {
+      // "But four sharks prowl the reef: Gnash, Mallet,": the four of them on patrol.
+      SHARK_ORDER.forEach((kind, i) => {
+        const x = 182 - i * 44 + (Math.floor(frame / 12) % 3) - 1;
+        const y = 92 + (i % 2) * 34 + ((Math.floor(frame / 20) + i) % 2);
+        drawCruiser(ctx, kind, x, y, frame, true, 2);
+      });
+      return;
+    }
+    case 3: {
+      // "Jag and little Nub. They fancy a cat snack!": the two close in on a startled Tidbit.
+      drawSpriteCentred(ctx, { kind: "cat", dir: "right", frame: 0 }, 52, 132 + bob, 2);
+      drawSpriteCentred(ctx, { kind: "emote", palette: "!" }, 56, 106 + bob);
+      drawCruiser(ctx, "pincer", 136 - (Math.floor(frame / 16) % 2), 96, frame, true, 2);
+      drawCruiser(ctx, "shy", 166 - (Math.floor(frame / 16) % 2), 148, frame, true, 2);
+      return;
+    }
+    case 4: {
+      // "One sniff of catnip makes them woozy!": the sprig, and a shark gone seafoam and dizzy.
+      drawSpriteCentred(ctx, { kind: "catnip", frame: Math.floor(frame / 12) % 2 }, 64, 120 + bob, 3);
+      drawSpriteCentred(ctx, { kind: "dazed", palette: "hunter", dir: "left", frame: f }, 156, 118 + (Math.floor(frame / 8) % 2), 3);
+      drawSpriteCentred(ctx, { kind: "decorBubble", frame: 1 }, 168 + (Math.floor(frame / 15) % 2), 86 - (Math.floor(frame / 6) % 10));
+      return;
+    }
+    default: {
+      // "Eat every krill, Tidbit, and mind those fins!": a cheer, the krill, a fin far off.
+      drawSpriteCentred(ctx, { kind: "catCheer", frame: f }, cx, 118, 3);
+      drawKrillSchool(ctx, 30, 160, frame, 2);
+      drawKrillSchool(ctx, 160, 160, frame + 20, 2);
+      drawCruiser(ctx, "hunter", SCREEN_W - ((Math.floor(frame / 2) % (SCREEN_W + 40)) - 20), 62, frame, true, 1);
+    }
   }
-  if (stage === 1) {
-    drawSpriteCentred(ctx, { kind: "cat", dir: "right", frame: f }, 70, 150 + bob, 2);
-    for (let i = 0; i < 5; i++) drawSprite(ctx, { kind: "crumb", frame: (i + Math.floor(frame / 20)) % 4 === 0 ? 1 : 0 }, 110 + i * 14, 146, 2);
-  }
-  if (stage === 2 || stage === 3) {
-    SHARK_ORDER.forEach((kind, i) => {
-      const x = 40 + i * 46;
-      drawSpriteCentred(ctx, { kind: "shark", palette: kind, dir: "down", frame: (f + i) % 2 }, x, 120 + ((bob + i) % 2), 2);
-    });
-    drawSpriteCentred(ctx, { kind: "cat", dir: "up", frame: f }, SCREEN_W / 2, 186, 2);
-  }
-  if (stage === 3) drawSpriteCentred(ctx, { kind: "emote", palette: "!" }, SCREEN_W / 2 + 4, 158);
-  if (stage === 4) drawSpriteCentred(ctx, { kind: "catnip", frame: Math.floor(frame / 12) % 2 }, SCREEN_W / 2 + 40, 150, 2);
-  if (stage === 5) drawSpriteCentred(ctx, { kind: "catCheer", frame: f }, SCREEN_W / 2, 150, 2);
 }
 
 function drawStory(ctx: CanvasRenderingContext2D, scene: SceneOf<"story">, reduce: boolean): void {

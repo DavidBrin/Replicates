@@ -27,7 +27,7 @@ import {
   type FakeInput,
 } from "@/test-support/fakes";
 
-import { ATTRACT_SEED, FRAME_MS, MAX_CATCHUP_TICKS, createRunner, musicFor, runnerCheats, type Runner } from "./runner";
+import { ATTRACT_SEED, FRAME_MS, attractGame, MAX_CATCHUP_TICKS, createRunner, musicFor, runnerCheats, type Runner } from "./runner";
 import { ATTRACT_IDLE_TICKS, INITIAL_SCENE, TRANSITION_TICKS, ZONE_CARD_TICKS } from "./scenes";
 
 let engine: FakeEngine;
@@ -345,6 +345,14 @@ describe("sound that follows the scene", () => {
 });
 
 describe("attract mode (SPEC §7.1)", () => {
+  it("plays a different demo each time: the fixed first game, then the next zones and new seeds", () => {
+    expect(attractGame(0)).toEqual({ seed: ATTRACT_SEED, level: 1 });
+    const runs = [0, 1, 2, 3, 4].map(attractGame);
+    expect(new Set(runs.map((r) => r.seed)).size).toBe(5);
+    expect(runs.map((r) => r.level)).toEqual([1, 3, 5, 7, 1]);
+    for (const r of runs) expect(r.seed).toBe(r.seed >>> 0);
+  });
+
   it("plays a fixed-seed game with the autopilot, silently, and stops on any press", () => {
     const runner = make();
     runner.advance(ATTRACT_IDLE_TICKS);
@@ -361,6 +369,10 @@ describe("attract mode (SPEC §7.1)", () => {
     const steps = engine.step.mock.calls.length;
     runner.advance(5);
     expect(engine.step.mock.calls.length).toBe(steps);
+
+    // Left alone again, the title plays the next demo: a new seed.
+    runner.advance(ATTRACT_IDLE_TICKS);
+    expect(engine.createGame).toHaveBeenLastCalledWith(expect.objectContaining({ seed: attractGame(1).seed }));
   });
 });
 

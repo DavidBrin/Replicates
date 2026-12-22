@@ -126,6 +126,22 @@ body {
   }
 }
 
+/*
+ * Portrait phone: the screen sits at the top under a small margin, and the
+ * deck rises to the middle of the room left below it (the shell measures that
+ * room into --cc-spare). A transform, so the lift never changes the layout the
+ * screen is fitted to.
+ */
+@media (pointer: coarse) and (orientation: portrait) {
+  .cc-screen-box {
+    align-items: flex-start;
+    padding-top: 8px;
+  }
+  .cc-deck {
+    transform: translateY(calc(var(--cc-spare, 0px) / -2));
+  }
+}
+
 /* Landscape phone: the screen in the middle, the controls either side of it. */
 @media (pointer: coarse) and (orientation: landscape) {
   .cc-shell {

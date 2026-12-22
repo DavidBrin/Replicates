@@ -81,8 +81,19 @@ export const MAX_CATCHUP_TICKS = 5;
  */
 const TICK_EPSILON_MS = 1e-3;
 
-/** The attract demo always plays the same game, so it always looks the same. */
+/** The first attract demo's seed; it is fixed, so the first demo always looks the same. */
 export const ATTRACT_SEED = 0xc47f15;
+
+/**
+ * The n-th attract demo of this session (from 0): the first is the fixed
+ * ATTRACT_SEED game in the first maze; each later one takes the next zone's
+ * first maze and a seed stepped from it, so leaving the title alone shows a
+ * different game each time. The shell picks this, not the engine.
+ */
+export function attractGame(run: number): { seed: number; level: number } {
+  const n = Math.max(0, Math.floor(run));
+  return { seed: (ATTRACT_SEED + Math.imul(n, 0x9e3779b1)) >>> 0, level: 1 + 2 * (n % 4) };
+}
 
 /** SPEC §9: vibrate 30 ms on a catch and 15 ms on a shark eaten. */
 export const HAPTIC_CATCH_MS = 30;
@@ -245,6 +256,8 @@ export function createRunner(deps: RunnerDeps): Runner {
   let scene: SceneState = INITIAL_SCENE;
   let game: Session | null = null;
   let attract: Session | null = null;
+  /** How many attract demos have started this session (each plays a different game). */
+  let attractRun = 0;
   let settings: Settings = deps.settings.read();
   let scores: HighScoreEntry[] = deps.highScores.read();
   let ctx: CanvasRenderingContext2D | null = null;
@@ -296,8 +309,8 @@ export function createRunner(deps: RunnerDeps): Runner {
     return maze;
   }
 
-  function newSession(seed: number): Session {
-    const maze = mazeFor(1);
+  function newSession(seed: number, level = 1): Session {
+    const maze = mazeFor(level);
     const state = engine.createGame({ seed, maze });
     return { state, prev: state, maze, effects: [], treasures: [] };
   }
@@ -329,7 +342,8 @@ export function createRunner(deps: RunnerDeps): Runner {
         break;
       case "startAttract":
         try {
-          attract = newSession(ATTRACT_SEED);
+          const demo = attractGame(attractRun++);
+          attract = newSession(demo.seed, demo.level);
         } catch {
           // No maze or no engine yet: the title simply shows no demo, and the
           // scene's own timer brings it back.
