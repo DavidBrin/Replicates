@@ -26,10 +26,6 @@ import {
  * The journeys of SPEC §11's e2e list, on the production build with the
  * debug handle inlined. Keyboard journeys run on desktop; the touch D-pad has
  * its own spec for the mobile project.
- *
- * FIRST DRAFT (slice S5): written against the contracts before the engine,
- * renderer and mazes existed, so it has never run end to end. The
- * integration pass owns making it green.
  */
 
 test.describe("keyboard journeys", () => {
@@ -64,6 +60,28 @@ test.describe("keyboard journeys", () => {
     const after = await readState(page);
     expect(after.cat.dir).toBe("right");
     expect(after.cat.pos.x).toBeGreaterThan(before.cat.pos.x);
+  });
+
+  test("a turn tapped before a junction is buffered and taken there (cornering)", async ({ page }) => {
+    await startGame(page);
+    const maze = (await page.evaluate(() => (window as unknown as DebugWindow).__catfishDebug?.maze() ?? null)) as DebugMaze;
+    const open = (x: number, y: number) => x >= 0 && y >= 0 && x < maze.width && y < maze.height && maze.cells[y * maze.width + x] === "path";
+    // A tile in a horizontal corridor whose left neighbour is a junction opening upward.
+    let start: { x: number; y: number } | null = null;
+    for (let y = 1; y < maze.height - 1 && !start; y++) {
+      for (let x = 2; x < maze.width - 1 && !start; x++) {
+        if (open(x, y) && open(x + 1, y) && !open(x, y - 1) && open(x - 1, y) && open(x - 1, y - 1)) start = { x, y };
+      }
+    }
+    if (!start) throw new Error("no corridor junction found");
+    await page.evaluate((t) => (window as unknown as DebugWindow).__catfishDebug?.cheat.placeCat(t, "left"), start);
+    await step(page, 2);
+    await page.keyboard.down(KEYS.up);
+    await page.keyboard.up(KEYS.up); // a tap, released long before the junction
+    await step(page, 16);
+    const after = await readState(page);
+    expect(after.cat.dir).toBe("up");
+    expect(after.cat.pos.y).toBeLessThan(start.y * 480 + 240);
   });
 
   test("a sub-tick tap is not lost", async ({ page }) => {
@@ -167,6 +185,22 @@ test.describe("keyboard journeys", () => {
     await page.locator(SEL.ready).waitFor();
     const settings = await page.evaluate(() => (window as unknown as DebugWindow).__catfishDebug?.settings());
     expect(settings).toMatchObject({ sfxVolume: 8, speed: 85 });
+  });
+
+  test("the Field Guide turns pages with the arrow keys and with a tap on its arrows", async ({ page }) => {
+    await pause(page);
+    await press(page, KEYS.start); // menu
+    await press(page, KEYS.down); // FIELD GUIDE
+    await press(page, KEYS.a);
+    expect((await readScene(page)).screen).toMatchObject({ kind: "guide", page: 0 });
+    await press(page, KEYS.right);
+    expect((await readScene(page)).screen).toMatchObject({ kind: "guide", page: 1 });
+    // The ◀ drawn left of the page counter.
+    await page.evaluate(() => (window as unknown as DebugWindow).__catfishDebug?.tap(52, 172));
+    await step(page, 1);
+    expect((await readScene(page)).screen).toMatchObject({ kind: "guide", page: 0 });
+    await press(page, KEYS.b);
+    expect((await readScene(page)).screen).toMatchObject({ kind: "title", menu: 1 });
   });
 
   test("the title plays the attract demo after 20 s idle, and a key ends it", async ({ page }) => {
