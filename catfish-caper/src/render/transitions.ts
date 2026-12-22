@@ -8,11 +8,12 @@
  *   to the left.
  * - `flash`: palette steps up to white and back, as an ordered dither.
  *
- * With reduced effects every transition is a 4-step fade to the abyss colour
- * (SPEC §8.7), and nothing flashes.
+ * With reduced effects every transition is a 4-step palette fade to the abyss
+ * colour (SPEC §8.7) — every colour on screen steps darker together — and
+ * nothing flashes.
  */
 import { drawSprite } from "./atlas";
-import { ABYSS, SURFACE, WHITE } from "./palette";
+import { ABYSS, SURFACE, WHITE, fadeHex } from "./palette";
 import { blit, createBuffer, hash2, onCacheReset, rect, setPx, toSurface, type Surface } from "./pixels";
 import { SCREEN_H, SCREEN_W, TILE_PX, type Transition } from "./scene";
 
@@ -66,13 +67,45 @@ export function drawFadeStep(ctx: CanvasRenderingContext2D, colour: string, leve
   for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) blit(ctx, tile, tx * TILE_PX, ty * TILE_PX);
 }
 
+/**
+ * A palette fade (SPEC §8.7): every pixel already on the canvas stepped
+ * `level` quarters toward `colour` and snapped back onto the lattice, the way
+ * a handheld fades by rewriting its palettes. Needs the canvas's pixels; a
+ * context without `getImageData` gets the dithered step instead.
+ */
+export function drawPaletteFade(ctx: CanvasRenderingContext2D, colour: string, level: number): void {
+  const l = Math.max(0, Math.min(4, Math.round(level)));
+  if (l === 0) return;
+  const canvas = ctx.canvas as { width: number; height: number } | undefined;
+  if (l === 4 || typeof ctx.getImageData !== "function" || !canvas) {
+    drawFadeStep(ctx, colour, l);
+    return;
+  }
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = image.data;
+  const cache = new Map<number, number>();
+  for (let i = 0; i < data.length; i += 4) {
+    const key = ((data[i] as number) << 16) | ((data[i + 1] as number) << 8) | (data[i + 2] as number);
+    let out = cache.get(key);
+    if (out === undefined) {
+      out = Number.parseInt(fadeHex(`#${key.toString(16).padStart(6, "0")}`, colour, l).slice(1), 16);
+      cache.set(key, out);
+    }
+    data[i] = (out >> 16) & 255;
+    data[i + 1] = (out >> 8) & 255;
+    data[i + 2] = out & 255;
+    data[i + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
 /* ------------------------------------------------------------- draw --- */
 
 export function drawTransition(ctx: CanvasRenderingContext2D, tr: Transition, reduceEffects: boolean): void {
   const c = coverage(tr.t);
   if (c <= 0) return;
   if (reduceEffects) {
-    drawFadeStep(ctx, ABYSS, Math.round(c * 4));
+    drawPaletteFade(ctx, ABYSS, Math.round(c * 4));
     return;
   }
   switch (tr.kind) {

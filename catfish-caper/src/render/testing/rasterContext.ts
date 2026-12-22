@@ -2,7 +2,8 @@
  * A fake 2D context that rasterises what the renderer draws into a grid of
  * hexes — for tests (jsdom has no canvas) and for checking pixels. It
  * implements only what `src/render` uses: `fillStyle` + `fillRect`,
- * `clearRect`, `drawImage` (3- and 9-argument forms, nearest-neighbour), and
+ * `clearRect`, `drawImage` (3- and 9-argument forms, nearest-neighbour),
+ * `getImageData`/`putImageData` (the reduced-effects palette fade), and
  * `save`/`restore`/`imageSmoothingEnabled` as no-ops. Anything else the
  * renderer starts calling will throw, which is the point: the renderer's
  * canvas surface stays small and testable.
@@ -91,6 +92,39 @@ export class RasterContext {
 
   restore(): void {
     this.calls.push("restore");
+  }
+
+  /** The pixels as RGBA bytes (transparent where nothing is drawn), for palette fades. */
+  getImageData(sx: number, sy: number, sw: number, sh: number): { data: Uint8ClampedArray; width: number; height: number } {
+    this.calls.push("getImageData");
+    const data = new Uint8ClampedArray(sw * sh * 4);
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        const c = this.getPixel(sx + x, sy + y);
+        if (!c) continue;
+        const n = Number.parseInt(c.slice(1), 16);
+        const o = (y * sw + x) * 4;
+        data[o] = (n >> 16) & 255;
+        data[o + 1] = (n >> 8) & 255;
+        data[o + 2] = n & 255;
+        data[o + 3] = 255;
+      }
+    }
+    return { data, width: sw, height: sh };
+  }
+
+  putImageData(image: { data: Uint8ClampedArray; width: number; height: number }, dx: number, dy: number): void {
+    this.calls.push("putImageData");
+    for (let y = 0; y < image.height; y++) {
+      for (let x = 0; x < image.width; x++) {
+        const o = (y * image.width + x) * 4;
+        const tx = dx + x;
+        const ty = dy + y;
+        if (tx < 0 || ty < 0 || tx >= this.width || ty >= this.height) continue;
+        const rgb = ((image.data[o] as number) << 16) | ((image.data[o + 1] as number) << 8) | (image.data[o + 2] as number);
+        this.pixels[ty * this.width + tx] = image.data[o + 3] ? `#${rgb.toString(16).padStart(6, "0")}` : null;
+      }
+    }
   }
 
   getPixel(x: number, y: number): string | null {

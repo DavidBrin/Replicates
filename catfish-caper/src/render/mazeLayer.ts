@@ -7,10 +7,11 @@
  * reads 12 px wide and a 16 px actor fits it), the inset shape gets a 1-px
  * outline in the zone's darkest colour, a highlight along its top and left
  * inner edges, a 2-px shaded lip along its bottom and right, and a per-zone
- * texture inside — polyps for coral, fronds for kelp, planks for the wreck,
- * cobbles for the trench. Water is the lane colour with caustic light ticks
- * that shift one pixel every 20 frames over an 8-step ping-pong (lane 02 §2
- * row 1); the five distinct offsets are five cached variants.
+ * texture inside — polyp beads and sprigs for coral, fronds for kelp, planks for the wreck,
+ * cobbles for the trench. Water is the calm lane colour with sparse ticks that
+ * shift one pixel every 20 frames over an 8-step ping-pong (lane 02 §2 row
+ * 1); the five distinct offsets are five cached variants. The den is a dark
+ * cave with a rim and a pebble floor.
  */
 import type { Maze, ZoneId } from "@/engine";
 
@@ -68,29 +69,31 @@ function solidMask(maze: Maze): Uint8Array {
   return mask;
 }
 
-type Texture = (x: number, y: number, set: WallSet) => string;
+/**
+ * A zone's wall interior. `depth(x, y)` is how far (up to 8 px) that pixel is
+ * from the nearest wall edge, so a texture can keep motifs off thin walls.
+ */
+type Texture = (x: number, y: number, set: WallSet, depth: (x: number, y: number) => number) => string;
 
-/** Kelp: a bed of wavy vertical blades, each with a lit edge and a dark gap. */
+/** Kelp: broad, gently swaying blades — a shaded gap between them and a lit edge in segments. */
 const kelp: Texture = (x, y, s) => {
-  const blade = Math.floor(x / 4);
-  const sway = [0, 0, 1, 1, 1, 0][(y + blade * 2) % 6] as number;
-  const u = (x + sway) % 4;
+  const blade = Math.floor(x / 6);
+  const sway = [0, 0, 0, 1, 1, 1][(Math.floor(y / 2) + blade) % 6] as number;
+  const u = (x + sway) % 6;
   if (u === 0) return s.shade;
-  if (u === 1) return s.light;
-  if (u === 3 && (y + blade * 5) % 9 === 0) return s.light;
+  if (u === 1 && (y + blade * 5) % 10 < 6) return s.light;
   return s.base;
 };
 
-/** The wreck: hull planks 4 px tall with staggered butt joints and nail heads. */
+/** The wreck: long hull planks 5 px tall, a seam below each, butt joints far apart with a nail beside each. */
 const planks: Texture = (x, y, s) => {
-  const plank = Math.floor(y / 4);
-  const yIn = y % 4;
-  if (yIn === 3) return s.shade;
-  const offset = Math.floor(hash2(plank, 0, 11) * 14);
-  const joint = (x + offset) % 14;
+  const plank = Math.floor(y / 5);
+  const yIn = y % 5;
+  if (yIn === 4) return s.shade;
+  const offset = Math.floor(hash2(plank, 0, 11) * 22);
+  const joint = (x + offset) % 22;
   if (joint === 0) return s.shade;
-  if (yIn === 1 && (joint === 2 || joint === 12)) return s.dark;
-  if (yIn === 0 && joint > 2 && joint < 12 && (x + plank) % 5 === 0) return s.light;
+  if (yIn === 1 && (joint === 2 || joint === 20)) return s.dark;
   return s.base;
 };
 
@@ -128,12 +131,43 @@ function cobbleOwner(x: number, y: number): number {
   return cellOf(x, y, 6, 21).owner;
 }
 
-/** Coral: round knobs (a small jittered cellular pattern), most with a polyp pit. */
-const coral: Texture = (x, y, s) => {
-  const me = cellOf(x, y, 5, 41);
-  if (cellOf(x + 1, y, 5, 41).owner !== me.owner || cellOf(x, y + 1, 5, 41).owner !== me.owner) return s.shade;
-  if (cellOf(x, y - 1, 5, 41).owner !== me.owner) return s.light;
-  if (Math.round(me.px) === x && Math.round(me.py) === y && hash2(me.owner, 0, 43) < 0.75) return s.dark;
+/*
+ * Coral (D22): clean cartoon coral rather than speckle — a flat mid-tone fill
+ * with a few deliberate details: polyp beads (a lit pixel over a shaded one)
+ * on a loose jittered grid, and on deep blocks an occasional branching coral
+ * sprig, lit, with a shaded drop to its lower right.
+ */
+const SPRIG: readonly string[] = ["l...l", "l.l.l", ".lll.", "..l..", "..l.."];
+
+function sprigAt(x: number, y: number, depth: (x: number, y: number) => number): boolean {
+  const cell = 14;
+  const gx = Math.floor(x / cell);
+  const gy = Math.floor(y / cell);
+  if (hash2(gx, gy, 45) > 0.55) return false;
+  const ox = gx * cell + 3 + Math.floor(hash2(gx, gy, 46) * (cell - 9));
+  const oy = gy * cell + 3 + Math.floor(hash2(gx, gy, 47) * (cell - 9));
+  const lx = x - ox;
+  const ly = y - oy;
+  if (lx < 0 || ly < 0 || lx > 4 || ly > 4) return false;
+  if (SPRIG[ly]?.[lx] !== "l") return false;
+  // The whole sprig must sit well inside the wall.
+  return depth(ox + 2, oy + 2) >= 5;
+}
+
+function polypAt(x: number, y: number): boolean {
+  const cell = 7;
+  const gx = Math.floor(x / cell);
+  const gy = Math.floor(y / cell);
+  if (hash2(gx, gy, 41) > 0.4) return false;
+  return x === gx * cell + 1 + Math.floor(hash2(gx, gy, 42) * 5) && y === gy * cell + 1 + Math.floor(hash2(gx, gy, 43) * 5);
+}
+
+const coral: Texture = (x, y, s, depth) => {
+  if (sprigAt(x, y, depth)) return s.light;
+  if (sprigAt(x - 1, y - 1, depth)) return s.shade;
+  if (depth(x, y) < 3) return s.base;
+  if (polypAt(x, y)) return s.light;
+  if (polypAt(x, y - 1)) return s.shade;
   return s.base;
 };
 
@@ -172,6 +206,11 @@ function classifyWalls(
   const edge = (x: number, y: number) =>
     at(x, y) && (!at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1));
   const texture = TEXTURES[zone];
+  const depth = (x: number, y: number): number => {
+    let d = 0;
+    while (d < 8 && at(x - d, y) && at(x + d, y) && at(x, y - d) && at(x, y + d)) d++;
+    return d;
+  };
   const colours = new Array<string | null>(w * h).fill(null);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -180,7 +219,7 @@ function classifyWalls(
       if (edge(x, y)) c = set.dark;
       else if (edge(x, y - 1) || edge(x - 1, y)) c = set.light;
       else if (edge(x, y + 1) || edge(x, y + 2) || edge(x + 1, y)) c = set.shade;
-      else c = texture(x, y, set);
+      else c = texture(x, y, set, depth);
       colours[y * w + x] = c;
     }
   }
@@ -207,45 +246,72 @@ export function paintWallBand(zone: ZoneId, w: number, h: number, open: "top" | 
 /* ------------------------------------------------------------- water --- */
 
 /**
- * The caustic tick pattern over one 8×8 tile ('c' light, 'm' mid); each
- * tile picks one of two rows-offsets by hash so the grid does not show.
+ * Calm lane water: most tiles are the flat lane colour; about one tile in
+ * four carries a single 2-px tick in the mid blue, and one in sixteen a
+ * caustic glint instead. The ticks drift with the ping-pong phase.
  */
-const CAUSTIC: readonly string[] = [
-  "........",
-  ".cc.....",
-  "........",
-  "........",
-  "........",
-  "....m...",
-  "........",
-  "........",
-];
+function tickAt(tx: number, ty: number): { x: number; y: number; glint: boolean } | null {
+  const roll = hash2(tx, ty, 31);
+  if (roll >= 0.25) return null;
+  return { x: Math.floor(hash2(tx, ty, 32) * 4), y: 1 + Math.floor(hash2(tx, ty, 33) * 2) * 5, glint: roll < 0.06 };
+}
+
+/** The cell a layer pixel belongs to: a wall tile's 2-px margin takes the cell it borders. */
+function waterCell(maze: Maze, x: number, y: number): Cell {
+  const tx = Math.floor(x / TILE_PX);
+  const ty = Math.floor(y / TILE_PX);
+  const cell = cellAt(maze, tx, ty);
+  if (cell !== "wall") return cell;
+  const lx = x % TILE_PX;
+  const ly = y % TILE_PX;
+  const near: Cell[] = [];
+  if (lx < 2) near.push(cellAt(maze, tx - 1, ty));
+  if (lx > 5) near.push(cellAt(maze, tx + 1, ty));
+  if (ly < 2) near.push(cellAt(maze, tx, ty - 1));
+  if (ly > 5) near.push(cellAt(maze, tx, ty + 1));
+  return near.includes("den") ? "den" : "path";
+}
 
 function waterColour(maze: Maze, zone: ZoneId, x: number, y: number, phase: number): string {
   const water = WATER[zone];
   const tx = Math.floor(x / TILE_PX);
   const ty = Math.floor(y / TILE_PX);
-  let cell = cellAt(maze, tx, ty);
-  if (cell === "wall") {
-    // The 2-px margin inside a wall tile takes the colour of the water it borders.
-    const lx = x % TILE_PX;
-    const ly = y % TILE_PX;
-    const near: Cell[] = [];
-    if (lx < 2) near.push(cellAt(maze, tx - 1, ty));
-    if (lx > 5) near.push(cellAt(maze, tx + 1, ty));
-    if (ly < 2) near.push(cellAt(maze, tx, ty - 1));
-    if (ly > 5) near.push(cellAt(maze, tx, ty + 1));
-    cell = near.includes("den") ? "den" : "path";
-  }
+  const cell = waterCell(maze, x, y);
   if (cell === "den") return water.abyss;
   const slow = tx >= 0 && tx < maze.width && maze.slowTiles[ty * maze.width + tx] === true;
   if (slow) return water.abyss;
-  const variant = Math.floor(hash2(tx, ty, 31) * 3) * 3;
-  const row = CAUSTIC[(y + variant) % 8] as string;
-  const ch = row[(((x - phase) % 8) + 8) % 8];
-  if (ch === "c") return water.caustic;
-  if (ch === "m") return water.mid;
+  const tick = cellAt(maze, tx, ty) === "wall" ? null : tickAt(tx, ty);
+  if (!tick) return water.lane;
+  const lx = (((x - phase) % TILE_PX) + TILE_PX) % TILE_PX;
+  const ly = y % TILE_PX;
+  if (ly === tick.y && (lx === tick.x || lx === tick.x + 1)) return tick.glint ? water.caustic : water.mid;
   return water.lane;
+}
+
+/**
+ * The den (D23): a dark cave rather than a flat box. Its inside edge gets a
+ * 1-px rim in the lane blue, and its floor a low bank of pebbles in the mid
+ * blue, so the sharks waiting inside sit on something.
+ */
+function paintDen(maze: Maze, zone: ZoneId, buf: PixelBuffer, walls: WallPixels): void {
+  const water = WATER[zone];
+  const isDen = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < LAYER_W && y < LAYER_H && walls.colours[y * LAYER_W + x] === null && waterCell(maze, x, y) === "den";
+  for (let y = 0; y < LAYER_H; y++) {
+    for (let x = 0; x < LAYER_W; x++) {
+      if (!isDen(x, y)) continue;
+      let c: string = water.abyss;
+      if (!isDen(x - 1, y) || !isDen(x + 1, y) || !isDen(x, y - 1)) c = water.lane;
+      else {
+        // Distance to the den floor below this pixel.
+        let d = 0;
+        while (isDen(x, y + d + 1)) d++;
+        const bank = 1 + (hash2(Math.floor(x / 3), 0, 51) < 0.5 ? 1 : 0) + (hash2(Math.floor(x / 5), 1, 51) < 0.3 ? 1 : 0);
+        if (d < bank) c = d === bank - 1 ? water.mid : water.lane;
+      }
+      buf.data[y * LAYER_W + x] = c;
+    }
+  }
 }
 
 /* ------------------------------------------------------------- layer --- */
@@ -295,6 +361,7 @@ export function paintMazeLayer(maze: Maze, zone: ZoneId, options: LayerOptions):
       buf.data[i] = walls.colours[i] ?? waterColour(maze, zone, x, y, options.phase);
     }
   }
+  paintDen(maze, zone, buf, walls);
   // The den door: a 2-px bar in UI teal across the door tile and its margins.
   const door = maze.door;
   for (let x = door.x * TILE_PX - 2; x < door.x * TILE_PX + TILE_PX + 2; x++) {

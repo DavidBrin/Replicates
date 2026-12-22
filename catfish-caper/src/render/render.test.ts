@@ -4,7 +4,7 @@ import { HALF_TILE, UNITS_PER_TILE } from "@/engine";
 
 import { renderFrame, setCanvasFactory, SCREEN_H, SCREEN_W, type FrameView, type Scene, type Transition } from "./index";
 import { LAYER_W, paintMazeLayer } from "./mazeLayer";
-import { DOOR, WALLS, onLattice } from "./palette";
+import { ABYSS, DOOR, WALLS, fadeHex, onLattice } from "./palette";
 import { lerpPoint } from "./play";
 import { RasterContext, noCanvasFactory, rasterFactory } from "./testing/rasterContext";
 import { busyState, sampleMaze, samplePlayView, sampleScenes, sampleState } from "./testing/samples";
@@ -92,6 +92,20 @@ describe("renderFrame (SPEC §11 Render)", () => {
         expect(new Set(ctx.pixels)).toEqual(new Set(["#081842"]));
       }
     });
+
+    it("fades the reduced-effects transition through the palette, not a screen-door dither", () => {
+      const plain = draw(base);
+      const quarter = draw({ ...base, transition: { kind: "wipe", t: 0.25 }, reduceEffects: true });
+      // t = 0.25 is half covered: every pixel is its own colour two steps toward the abyss.
+      for (const [x, y] of [
+        [10, 10],
+        [108, 136],
+        [200, 260],
+      ] as const) {
+        const before = plain.getPixel(x, y) as string;
+        expect(quarter.getPixel(x, y), `${x},${y}`).toBe(fadeHex(before, ABYSS, 2));
+      }
+    });
   });
 
   describe("the play field", () => {
@@ -103,7 +117,7 @@ describe("renderFrame (SPEC §11 Render)", () => {
         return draw({ scene: { kind: "play", view: { ...samplePlayView(maze, state), reduceEffects }, overlay: null }, transition: null });
       };
       const wallPixel = (ctx: RasterContext) => ctx.getPixel(2, 16 + 2 * 8 + 4);
-      expect(wallPixel(cleared(200, false))).toBe(WALLS.shallows.light);
+      expect(Object.values(WALLS.shallows)).toContain(wallPixel(cleared(200, false)));
       expect(wallPixel(cleared(0, false))).not.toBe(wallPixel(cleared(15, false)));
       expect(wallPixel(cleared(0, true))).toBe(wallPixel(cleared(15, true)));
     });
