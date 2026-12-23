@@ -275,6 +275,14 @@ export const autonomousCarMeta: ArticleMeta = {
   lastEdited: "23 September 2026",
 };
 
+export const softserveMeta: ArticleMeta = {
+  slug: projectSlug("Softserve"),
+  title: "Softserve",
+  shortDescription: "A website where AI agents turn a written request into a small program to download",
+  categories: ["Artificial intelligence", "Programming tools", "2026 software"],
+  lastEdited: "22 December 2026",
+};
+
 /** Every registered article's metadata, in registry order. */
 export const articleMetas: ArticleMeta[] = [
   davidsInternetMeta,
@@ -309,4 +317,5 @@ export const articleMetas: ArticleMeta[] = [
   leadersMeta,
   autonomousCarMeta,
   catfishCaperMeta,
+  softserveMeta,
 ];

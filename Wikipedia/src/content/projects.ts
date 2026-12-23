@@ -283,6 +283,25 @@ export const projects: ProjectInfo[] = [
     ],
   },
   {
+    name: "Softserve",
+    slug: "Softserve",
+    tagline: "describe a small program, watch it get built, download the folder",
+    // An original project, not a replica: this names the kind of product it belongs to.
+    replicaOf: { name: "AI software engineers (an original project, not a replica)", url: "https://en.wikipedia.org/wiki/AI-assisted_software_development" },
+    folder: "softserve",
+    stack: ["Next.js 16", "React 19", "TypeScript", "Google Gemini", "Pyodide", "acorn", "zod", "IndexedDB"],
+    testStats: "261 unit tests, 75 browser scenarios in each of two browsers",
+    builtWith: "Twelve research agents, five build slices and an independent review, run by Claude",
+    liveUrl: "https://softserve-david.vercel.app",
+    screenshots: [
+      "softserve/docs/screenshots/home.png",
+      "softserve/docs/screenshots/building.png",
+      "softserve/docs/screenshots/result.png",
+      "softserve/docs/screenshots/report.png",
+      "softserve/docs/screenshots/phone-result.png",
+    ],
+  },
+  {
     name: "Verilog",
     slug: "Verilog",
     tagline: "an 8-state Viterbi decoder you can watch think",

@@ -3,8 +3,8 @@ import { projects } from "@/content/projects";
 import { articles } from "@/content/articles";
 
 describe("projects.ts <-> articles registry", () => {
-  it("registers thirteen portfolio apps and eighteen interactive demos", () => {
-    expect(projects.filter((p) => p.kind !== "demo")).toHaveLength(13);
+  it("registers fourteen portfolio apps and eighteen interactive demos", () => {
+    expect(projects.filter((p) => p.kind !== "demo")).toHaveLength(14);
     expect(projects.filter((p) => p.kind === "demo")).toHaveLength(18);
   });
 
@@ -37,6 +37,7 @@ describe("projects.ts <-> articles registry", () => {
     "Risk_(replica)",
     "Leaders_(game)",
     "Catfish_Caper_(game)",
+    "Softserve",
     "Verilog",
     "Nocturnal_Neuro",
     "Signals_and_Systems_Lab",
