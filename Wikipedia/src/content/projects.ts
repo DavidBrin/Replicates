@@ -290,7 +290,7 @@ export const projects: ProjectInfo[] = [
     replicaOf: { name: "AI software engineers (an original project, not a replica)", url: "https://en.wikipedia.org/wiki/AI-assisted_software_development" },
     folder: "softserve",
     stack: ["Next.js 16", "React 19", "TypeScript", "Google Gemini", "Pyodide", "acorn", "zod", "IndexedDB"],
-    testStats: "261 unit tests, 75 browser scenarios in each of two browsers",
+    testStats: "287 unit tests, 85 browser scenarios in each of two browsers",
     builtWith: "Twelve research agents, five build slices and an independent review, run by Claude",
     liveUrl: "https://softserve-david.vercel.app",
     screenshots: [

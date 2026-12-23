@@ -113,6 +113,14 @@ export const softserve: ArticleModule = {
           whose quotation cannot be found are dropped. A build may use at most 24
           model calls.<Ref n={2} />
         </P>
+        <P>
+          A visitor can then ask for changes to the finished program. One call
+          writes a short edit specification that names only what differs, new
+          tests are written for the affected requirements, and the existing files
+          are edited in place. The earlier tests are kept and run again to catch
+          anything the change breaks. The version before the latest change is
+          stored and can be restored.<Ref n={2} />
+        </P>
       </Section>
 
       <Section heading="Development">
@@ -159,7 +167,9 @@ export const softserve: ArticleModule = {
           model calls each. Nine ended with every counted check passing; the
           tenth failed one check because of a fault in softserve that was then
           fixed. Three ended with serious review findings still open, which the
-          report lists. The documentation calls this a small sample.<Ref n={1} />
+          report lists. Of twelve changes made to the finished programs, eight
+          were completed, in 24 to 79 seconds. One was refused as impossible, one
+          failed, and two were cut off by the site&apos;s own request limit. The documentation calls this a small sample.<Ref n={1} />
         </P>
       </Section>
 
@@ -168,9 +178,9 @@ export const softserve: ArticleModule = {
           The free allowance is shared by all visitors, and builds pause when it
           runs out. The site refuses requests from the European Economic Area, the
           United Kingdom and Switzerland, where Google&apos;s free tier may not be
-          offered to users, and warns that Google may train on what is sent. A
-          finished program cannot be changed by a follow-up request, only the
-          newest build is stored, and Firefox has not been tested.<Ref n={1} />
+          offered to users, and warns that Google may train on what is sent. Only
+          the newest version of a program and the one before it are stored, and
+          Firefox has not been tested.<Ref n={1} />
         </P>
       </Section>
 
