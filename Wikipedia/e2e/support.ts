@@ -31,6 +31,14 @@ export const KNOWN_TITLES = [
   "Early 3D Modeling",
   "Early Code",
   "Autonomous Car",
+  "Island Empire (replica)",
+  "Risk (replica)",
+  "Art Wall",
+  "Agent Memory",
+  "Delta Cloud",
+  "Leaders (game)",
+  "Catfish Caper (game)",
+  "Softserve",
 ] as const;
 
 export const PROJECT_LINKS: Array<{ linkText: string; title: string }> = [

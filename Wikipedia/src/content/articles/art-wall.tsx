@@ -37,7 +37,7 @@ export const artWall: ArticleModule = {
         rows={[
           { label: "Type", value: "Collaborative drawing website" },
           {
-            label: "Inspired by",
+            label: "Origin",
             value: <ExternalLink href={project.replicaOf.url}>{project.replicaOf.name}</ExternalLink>,
           },
           { label: "Developer", value: "David" },
@@ -57,7 +57,8 @@ export const artWall: ArticleModule = {
         <code>ArtWall</code>, separate from the <code>Replicates</code>{" "}
         collection. Visitors share three full-screen surfaces — a street wall,
         an ideas wall, and a chalkboard — and leave strokes or short text
-        without creating an account.
+        without creating an account. It is an original project rather than a
+        replica; its resemblance to r/place is coincidental.
       </P>
 
       <P>

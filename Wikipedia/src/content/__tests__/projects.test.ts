@@ -27,6 +27,7 @@ describe("projects.ts <-> articles registry", () => {
   const EXPECTED_LIVE: string[] = [
     "Linear_(replica)",
     "Notion_(replica)",
+    "YouTube_(replica)",
     "Super_Smash_(replica)",
     "Fake_Phone",
     "Bet_(app)",

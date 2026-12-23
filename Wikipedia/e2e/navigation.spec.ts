@@ -3,7 +3,7 @@ import { KNOWN_TITLES, PROJECT_LINKS } from "./support";
 
 /**
  * SPEC.md §5: the sidebar's "Main page" and "Random article" are the two
- * functional main-menu links; the Replicas and Interactive demos wikitables
+ * functional main-menu links; the Live Projects and Interactive demos wikitables
  * on the home article are the other route into every project article.
  */
 test.describe("navigation", () => {

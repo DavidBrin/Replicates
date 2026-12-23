@@ -7,28 +7,12 @@ import { test, expect } from "@playwright/test";
  * "page does not exist" screen (`src/app/wiki/[slug]/NoArticle.tsx`).
  */
 test.describe("stub links", () => {
-  test("a project's Website red-link carries the red-link styling class", async ({ page }) => {
-    await page.goto("/wiki/YouTube_(replica)");
-
-    const infobox = page.locator("table.infobox");
-    const websiteRow = infobox.locator("tr", { has: page.getByRole("rowheader", { name: "Website" }) });
-    const stubLink = websiteRow.getByRole("link");
-
-    await expect(stubLink).toHaveClass(/\bnew\b/);
-    await expect(stubLink).toHaveClass(/external-link/);
-    await expect(stubLink).toHaveAttribute("title", "the project is not deployed yet");
-  });
-
-  test("navigating a Website stub lands on the page-does-not-exist screen, which links home", async ({
+  // Every project is deployed, so no article renders a red-link today; the
+  // red-link itself is covered by ExternalLink.test.tsx.
+  test("the stub target shows the page-does-not-exist screen, which links home", async ({
     page,
   }) => {
-    await page.goto("/wiki/YouTube_(replica)");
-
-    const infobox = page.locator("table.infobox");
-    const websiteRow = infobox.locator("tr", { has: page.getByRole("rowheader", { name: "Website" }) });
-    await websiteRow.getByRole("link").click();
-
-    await expect(page).toHaveURL(/\/wiki\/Website_not_yet_deployed$/);
+    await page.goto("/wiki/Website_not_yet_deployed");
     await expect(page.locator("#noarticletext")).toBeVisible();
     await expect(page.locator("#noarticletext")).toContainText(
       "This page is not deployed yet or does not exist.",

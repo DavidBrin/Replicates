@@ -6,8 +6,7 @@ import type { ProjectInfo } from "@/lib/registry";
  * `research/02-project-dossiers.md`. Demo facts come from each demo's
  * `content/<slug>/site.ts` and README in the David-Internet repo.
  *
- * Replica `liveUrl` values are the production Vercel aliases. YouTube still
- * needs object storage.
+ * Replica `liveUrl` values are the production deployment URLs.
  * Demo `liveUrl` values point at david-internet.vercel.app.
  * That is the ONE field to edit to make a "Website" infobox row go live
  * (DECISIONS D3).
@@ -70,7 +69,7 @@ export const projects: ProjectInfo[] = [
     ],
     testStats: "2,227 unit tests, 38 e2e specs",
     builtWith: "Nine research lanes, twelve build slices, five codex rounds (~72 findings)",
-    liveUrl: null,
+    liveUrl: "https://youtube-david.vercel.app",
     screenshots: [
       "youtube/docs/screenshots/replica-home-1920.png",
       "youtube/docs/screenshots/replica-watch-1920.png",
@@ -221,7 +220,8 @@ export const projects: ProjectInfo[] = [
     name: "Art Wall",
     slug: "Art_Wall",
     tagline: "a public chalkboard you can actually draw on",
-    replicaOf: { name: "r/place", url: "https://www.reddit.com/r/place/" },
+    // An original project that happens to resemble r/place; it was not built as a copy.
+    replicaOf: { name: "Original project, not a replica (similar to r/place)", url: "https://www.reddit.com/r/place/" },
     folder: "ArtWall",
     stack: ["Next.js", "canvas drawing", "Neon Postgres"],
     testStats: "route and validation tests",

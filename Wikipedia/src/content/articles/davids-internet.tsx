@@ -21,7 +21,7 @@ const demos = projects.filter((p) => p.kind === "demo");
 /** Section ids/headings this module renders, for the chrome agent's TOC. */
 export const sections: Array<{ id: string; heading: string }> = [
   { id: "Background", heading: "Background" },
-  { id: "Replicas", heading: "Replicas" },
+  { id: "Live_Projects", heading: "Live Projects" },
   { id: "Interactive_demos", heading: "Interactive demos" },
   { id: "Methodology", heading: "Methodology" },
   { id: "See_also", heading: "See also" },
@@ -42,7 +42,7 @@ export const davidsInternet: ArticleModule = {
         title="David's Internet"
         rows={[
           { label: "Type", value: "Portfolio search engine" },
-          { label: "Replicas", value: String(replicas.length) },
+          { label: "Live projects", value: String(replicas.length) },
           { label: "Interactive demos", value: String(demos.length) },
           { label: "Repository", value: <code>Replicates</code> },
           {
@@ -64,11 +64,11 @@ export const davidsInternet: ArticleModule = {
 
       <P>
         <B>David&apos;s Internet</B> is a search engine over software David
-        built: working replicas of products such as Linear, Notion and YouTube,
-        each in its own folder of the <code>Replicates</code> repository, and
+        built: live projects, most of them working replicas of products such as
+        Linear, Notion and YouTube, each in its own folder of the <code>Replicates</code> repository, and
         interactive demos of coursework and lab work hosted on the search
-        site itself. This encyclopedia serves as the index to those projects. Every replica
-        and every shipped demo has an article, linked from the tables below.
+        site itself. This encyclopedia serves as the index to those projects. Every live
+        project and every shipped demo has an article, linked from the tables below.
       </P>
 
       <P>
@@ -87,21 +87,21 @@ export const davidsInternet: ArticleModule = {
           carries its own{" "}
           <code>README.md</code>, <code>SPEC.md</code>, <code>DECISIONS.md</code>{" "}
           and <code>research/</code> directory. The search engine was the
-          first live deployment, in September 2026. Seven replicas are live
-          (Linear, Notion, David-Smash, Fake Phone, Bet, FL Studio, and Dollar
-          Pixels). Art Wall, Leaders and Softserve are separate live apps, not replicas. YouTube still
-          needs object storage, so its Website link stays a red stub. The
-          interactive demos already run on the search site, so their Website
-          links are live.
+          first live deployment, in September 2026. Linear, Notion, YouTube,
+          David-Smash, Fake Phone, Bet, FL Studio, Dollar Pixels, Island Empire
+          and Risk are live. Art Wall, Leaders, Catfish Caper and Softserve are
+          separate live apps, not replicas. The interactive demos already run on
+          the search site, so their Website links are live.
         </P>
       </Section>
 
-      <Section heading="Replicas">
+      <Section heading="Live Projects">
         <P>
-          Nine projects make up that half of the portfolio: an issue tracker,
+          Live projects make up that half of the portfolio: an issue tracker,
           a workspace tool, a video platform, a fighting game, a personal-safety
-          app, a prediction market, a pixel-grid homepage, a browser DAW, and a
-          public drawing wall.
+          app, a prediction market, a pixel-grid homepage, a browser DAW, two
+          turn-based strategy games, a board game, a maze game, an AI program
+          builder, and a public drawing wall.
         </P>
         <WikiTable>
           <thead>
