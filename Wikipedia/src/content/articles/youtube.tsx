@@ -122,6 +122,11 @@ export const youtube: ArticleModule = {
           occurred five times during development. The project&apos;s 2,227
           unit tests did not detect it; an AST-based static check did.
         </P>
+        <P>
+          David&apos;s dad mistook the replica for the real YouTube. Just in
+          case anyone else did the same, its logo was changed to a red D button
+          beside the name DaveTube.
+        </P>
       </Section>
 
       <Section heading="See also">
