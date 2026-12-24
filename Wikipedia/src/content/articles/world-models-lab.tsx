@@ -176,17 +176,25 @@ export const worldModelsLab: ArticleModule = {
         <P>
           An animated lecture for every lesson was added in December 2026. They
           are published on the World Models Lab channel of the{" "}
-          <WikiLink to="YouTube_(replica)">YouTube replica</WikiLink>, where a{" "}
+          <WikiLink to="YouTube_(replica)">YouTube replica</WikiLink>, DaveTube, where a{" "}
           <ExternalLink href={WORLD_MODELS_LAB_PLAYLIST_URL}>playlist</ExternalLink>{" "}
           holds all fifteen in order, with English captions and chapter times.
           <Ref n={3} />
         </P>
         <P>
-          The animations are drawn by code, and where a lesson has a simulation
-          the lecture replays its actual output. The narration is
-          a synthetic voice, Kokoro-82M, which also reports when each word is
-          spoken; the drawings are timed from that. The scripts and animations
-          were written by Claude, working from the lesson pages.<Ref n={3} />
+          The animations are drawn by code, and most of them replay the output
+          of the lesson&apos;s own simulation. The narrator is a synthetic voice,
+          an invented professor made with Qwen3-TTS from a written description
+          and not modelled on a real person. A second program finds when each
+          word is spoken, and the drawings are timed from that. The scripts and
+          animations were written by Claude, working from the lesson pages.
+          <Ref n={3} />
+        </P>
+        <P>
+          The first set of lectures, narrated in a plainer voice, was replaced
+          within a day. The scripts were rewritten to sound like a teacher
+          thinking aloud, with questions, comparisons and more time for each
+          idea, which made the lectures about 40 percent longer.<Ref n={3} />
         </P>
       </Section>
 

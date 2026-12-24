@@ -21,9 +21,9 @@
   {
     "key": "wml-02-kv-cache-ladder",
     "title": "The KV-cache ladder | World Models Lab 02",
-    "durationSeconds": 442.933,
-    "megabytes": 32.9,
-    "synopsis": "A decoder has to keep notes on everything it has read, and with the original attention design those notes would take terabytes at a million tokens. This lecture treats the KV cache as a box with three sides, shortens one side at a time from multi-head attention to DeepSeek V4 and linear-attention hybrids, and shows what each step saves and what it gives up.\n\nChapters\n0:00 Four terabytes of notes\n0:38 A box with three sides\n1:16 Thinner entries\n3:07 The cost of rereading\n3:51 Fewer tokens\n6:21 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/02-kv-cache-ladder.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 641.267,
+    "megabytes": 43.0,
+    "synopsis": "A decoder has to keep notes on everything it has read, and with the original attention design those notes would take terabytes at a million tokens. This lecture treats the KV cache as a box with three sides, shortens one side at a time from multi-head attention to DeepSeek V4 and linear-attention hybrids, and shows what each step saves and what it gives up.\n\nChapters\n0:00 Four terabytes of notes\n0:49 A box with three sides\n1:54 Thinner entries\n4:31 The cost of rereading\n5:41 Fewer tokens\n9:15 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/02-kv-cache-ladder.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/02-kv-cache-ladder.html",
     "tags": [
       "world models lab",
@@ -34,14 +34,15 @@
       "mla",
       "gqa"
     ],
-    "viewCount": 720000
+    "viewCount": 720000,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-03-fixed-size-memory",
     "title": "Attention vs. fixed-size memory | World Models Lab 03",
-    "durationSeconds": 415.7,
-    "megabytes": 34.1,
-    "synopsis": "A fixed-size matrix can't keep everything, so its update rule decides what gets lost. This lecture stores ninety-six letters in one small matrix, watches them blur, and works out what erasing before writing, a forget gate, and a few full-attention layers each change.\n\nChapters\n0:00 The better memory that scores worse\n0:41 One matrix for everything\n2:14 Erase before you write\n4:22 Choosing when to forget\n5:16 One layer in four\n6:24 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/03-fixed-size-memory.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 585.667,
+    "megabytes": 43.6,
+    "synopsis": "A fixed-size matrix can't keep everything, so its update rule decides what gets lost. This lecture stores ninety-six letters in one small matrix, watches them blur, and works out what erasing before writing, a forget gate, and a few full-attention layers each change.\n\nChapters\n0:00 The better memory that scores worse\n0:52 One matrix for everything\n3:06 Erase before you write\n6:14 Choosing when to forget\n7:35 One layer in four\n9:03 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/03-fixed-size-memory.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/03-fixed-size-memory.html",
     "tags": [
       "world models lab",
@@ -52,14 +53,15 @@
       "deltanet",
       "memory"
     ],
-    "viewCount": 576000
+    "viewCount": 576000,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-04-moe-routing",
     "title": "Mixture-of-experts routing | World Models Lab 04",
-    "durationSeconds": 427.933,
-    "megabytes": 32.1,
-    "synopsis": "A mixture-of-experts model lets every token pick its own few experts, and left alone the tokens pile onto the same ones. This lecture uses a toy DeepSeek-V3-style router to show why the pile-up is expensive, what goes wrong with the two obvious fixes, and how one small bias per expert evens out the load without touching the gradient.\n\nChapters\n0:00 One expert gets everything\n0:35 Storing a lot, using a little\n1:35 How a token chooses\n2:08 What the pile-up costs\n3:09 Two fixes that cost you\n4:04 Balance without a gradient\n5:31 How hard to push\n6:33 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/04-moe-routing.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 614.367,
+    "megabytes": 43.8,
+    "synopsis": "A mixture-of-experts model lets every token pick its own few experts, and left alone the tokens pile onto the same ones. This lecture uses a toy DeepSeek-V3-style router to show why the pile-up is expensive, what goes wrong with the two obvious fixes, and how one small bias per expert evens out the load without touching the gradient.\n\nChapters\n0:00 One expert gets everything\n0:57 Storing a lot, using a little\n2:19 How a token chooses\n3:06 What the pile-up costs\n4:36 Two fixes that cost you\n5:50 Balance without a gradient\n7:58 How hard to push\n9:22 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/04-moe-routing.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/04-moe-routing.html",
     "tags": [
       "world models lab",
@@ -69,14 +71,15 @@
       "moe",
       "routing"
     ],
-    "viewCount": 460800
+    "viewCount": 460800,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-05-reasoning-rl",
     "title": "Reasoning with RL | World Models Lab 05",
-    "durationSeconds": 405.1,
-    "megabytes": 23.4,
-    "synopsis": "GRPO turns a one-bit grade into a push on every token. This lecture follows one group of eight sampled answers through that arithmetic, finds the four places where it teaches something nobody asked for, and shows how Dr. GRPO, DAPO, CISPO and GSPO each repair one of them.\n\nChapters\n0:00 Wrong, but longer\n0:30 From one bit to a push\n1:54 The length factor\n2:34 The difficulty factor\n3:10 Groups that teach nothing\n3:49 The ratio\n5:35 Length, on purpose\n6:13 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/05-reasoning-rl.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 579.633,
+    "megabytes": 33.3,
+    "synopsis": "GRPO turns a one-bit grade into a push on every token. This lecture follows one group of eight sampled answers through that arithmetic, finds the four places where it teaches something nobody asked for, and shows how Dr. GRPO, DAPO, CISPO and GSPO each repair one of them.\n\nChapters\n0:00 Wrong, but longer\n0:47 From one bit to a push\n2:40 The length factor\n3:37 The difficulty factor\n4:26 Groups that teach nothing\n5:23 The ratio\n8:10 Length, on purpose\n8:58 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/05-reasoning-rl.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/05-reasoning-rl.html",
     "tags": [
       "world models lab",
@@ -86,14 +89,15 @@
       "grpo",
       "reasoning"
     ],
-    "viewCount": 368640
+    "viewCount": 368640,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-06-faster-decoding",
     "title": "Faster decoding | World Models Lab 06",
-    "durationSeconds": 421.267,
-    "megabytes": 26.2,
-    "synopsis": "At batch size one, a forward pass costs about the same for one position as for many. This lecture races ordinary, speculative and block-diffusion decoding on one shared clock, shows why speculative decoding leaves the output distribution unchanged, and explains why the speedups shrink once the chip is busy.\n\nChapters\n0:00 One clock, three decoders\n0:36 Idle arithmetic\n1:32 Guess, then check\n3:34 Where good guesses come from\n4:30 A whole block at once\n5:55 When the chip is busy\n6:24 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/06-faster-decoding.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 645.2,
+    "megabytes": 36.6,
+    "synopsis": "At batch size one, a forward pass costs about the same for one position as for many. This lecture races ordinary, speculative and block-diffusion decoding on one shared clock, shows why speculative decoding leaves the output distribution unchanged, and explains why the speedups shrink once the chip is busy.\n\nChapters\n0:00 One clock, three decoders\n0:50 Idle arithmetic\n2:25 Guess, then check\n5:34 Where good guesses come from\n7:06 A whole block at once\n9:13 When the chip is busy\n10:02 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/06-faster-decoding.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/06-faster-decoding.html",
     "tags": [
       "world models lab",
@@ -103,14 +107,15 @@
       "inference",
       "diffusion"
     ],
-    "viewCount": 294912
+    "viewCount": 294912,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-07-next-state",
     "title": "Next token to next state | World Models Lab 07",
-    "durationSeconds": 414.933,
-    "megabytes": 24.1,
-    "synopsis": "A network trained only to guess the next Othello move ends up carrying a board you can read and edit. This lecture follows that hidden state from language models to world models: make the state explicit, add the action, practice inside the result, and watch what the agent does with the model's mistakes.\n\nChapters\n0:00 A board nobody asked for\n0:29 The state inside a sequence model\n2:29 Ask for the state, add the action\n4:01 Practicing inside the model\n6:20 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/07-next-state.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 603.6,
+    "megabytes": 32.5,
+    "synopsis": "A network trained only to guess the next Othello move ends up carrying a board you can read and edit. This lecture follows that hidden state from language models to world models: make the state explicit, add the action, practice inside the result, and watch what the agent does with the model's mistakes.\n\nChapters\n0:00 A board nobody asked for\n0:43 The state inside a sequence model\n3:39 Ask for the state, add the action\n5:45 Practicing inside the model\n9:16 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/07-next-state.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/07-next-state.html",
     "tags": [
       "world models lab",
@@ -120,14 +125,15 @@
       "dynamics model",
       "minigrid"
     ],
-    "viewCount": 235930
+    "viewCount": 235930,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-08-imagination-planning",
     "title": "Imagination and planning | World Models Lab 08",
-    "durationSeconds": 417.5,
-    "megabytes": 20.5,
-    "synopsis": "A planner that searches inside a learned model also searches for the model's mistakes. This lecture runs random-shooting model-predictive control in a small gridworld, watches it walk into a wall its model thinks is open, and works out why a better planner makes the problem worse.\n\nChapters\n0:00 A planner that keeps hitting a wall\n0:33 Planning by imagining\n1:39 Errors that compound\n2:40 What replanning can fix\n3:14 Model exploitation\n4:51 Stronger planners and how they cope\n6:23 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/08-imagination-planning.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 582.6,
+    "megabytes": 28.6,
+    "synopsis": "A planner that searches inside a learned model also searches for the model's mistakes. This lecture runs random-shooting model-predictive control in a small gridworld, watches it walk into a wall its model thinks is open, and works out why a better planner makes the problem worse.\n\nChapters\n0:00 A planner that keeps hitting a wall\n0:44 Planning by imagining\n2:24 Errors that compound\n3:54 What replanning can fix\n4:45 Model exploitation\n6:55 Stronger planners and how they cope\n8:55 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/08-imagination-planning.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/08-imagination-planning.html",
     "tags": [
       "world models lab",
@@ -138,14 +144,15 @@
       "cem",
       "planet"
     ],
-    "viewCount": 188744
+    "viewCount": 188744,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-09-learning-in-imagination",
     "title": "Learning inside the model | World Models Lab 09",
-    "durationSeconds": 464.9,
-    "megabytes": 29.0,
-    "synopsis": "A planner imagines sixty-four futures before every move. A policy that imagines nothing beats it, in the same world with the same model. This lecture follows a recurrent state-space model as it loses its observations and starts to dream, trains an actor and a critic on those dreams, and ends with what Dreamer 4 kept and what it replaced.\n\nChapters\n0:00 The agent that never looks ahead\n0:42 A state you can dream from\n2:03 Making the dream worth trusting\n2:48 Practicing in the dream\n4:36 Why the planner loses\n5:44 Dreamer 4\n7:08 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/09-learning-in-imagination.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 604.1,
+    "megabytes": 36.3,
+    "synopsis": "A planner imagines sixty-four futures before every move. A policy that imagines nothing beats it, in the same world with the same model. This lecture follows a recurrent state-space model as it loses its observations and starts to dream, trains an actor and a critic on those dreams, and ends with what Dreamer 4 kept and what it replaced.\n\nChapters\n0:00 The agent that never looks ahead\n0:49 A state you can dream from\n2:36 Making the dream worth trusting\n3:39 Practicing in the dream\n5:56 Why the planner loses\n7:22 Dreamer 4\n9:14 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/09-learning-in-imagination.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/09-learning-in-imagination.html",
     "tags": [
       "world models lab",
@@ -155,14 +162,15 @@
       "actor critic",
       "model-based rl"
     ],
-    "viewCount": 150995
+    "viewCount": 150995,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-10-predict-meaning",
     "title": "Predict meaning, not pixels | World Models Lab 10",
-    "durationSeconds": 406.133,
-    "megabytes": 42.9,
-    "synopsis": "A planner with the best possible pixel predictor gets stuck in television static. Change what the model predicts, and the same planner goes straight to the goal. This lecture works out why, using a small simulated world: what a pixel loss pays for, what a joint-embedding predictor (JEPA) can drop, how that goes wrong, and why planning needs a distance that slopes toward the goal.\n\nChapters\n0:00 A good predictor that can't steer\n0:38 What a pixel loss pays for\n1:47 Predict the representation\n2:40 The cheap way to zero loss\n3:38 Planning toward a goal embedding\n5:27 On a real robot\n6:12 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/10-predict-meaning.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 591.167,
+    "megabytes": 56.9,
+    "synopsis": "A planner with the best possible pixel predictor gets stuck in television static. Change what the model predicts, and the same planner goes straight to the goal. This lecture works out why, using a small simulated world: what a pixel loss pays for, what a joint-embedding predictor (JEPA) can drop, how that goes wrong, and why planning needs a distance that slopes toward the goal.\n\nChapters\n0:00 A good predictor that can't steer\n0:59 What a pixel loss pays for\n2:51 Predict the representation\n4:09 The cheap way to zero loss\n5:39 Planning toward a goal embedding\n8:07 On a real robot\n9:05 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/10-predict-meaning.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/10-predict-meaning.html",
     "tags": [
       "world models lab",
@@ -172,14 +180,15 @@
       "v-jepa",
       "self-supervised learning"
     ],
-    "viewCount": 120796
+    "viewCount": 120796,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-11-frontier-simulators",
     "title": "The frontier simulators | World Models Lab 11",
-    "durationSeconds": 423.699,
-    "megabytes": 31.2,
-    "synopsis": "Twenty-four world models, one question: what is this system for, and what would show it? A small toy room behaves differently as a renderer, a simulator and a planner, and the same test that catches one of them tells you nothing about the others. System facts are as of November 2026.\n\nChapters\n0:00 A model that obeys every key\n0:39 What is it for?\n1:13 One room, three jobs\n3:25 Placing the real systems\n4:34 What would show it?\n6:40 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/11-frontier-simulators.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 604.5,
+    "megabytes": 42.4,
+    "synopsis": "Twenty-four world models, one question: what is this system for, and what would show it? A small toy room behaves differently as a renderer, a simulator and a planner, and the same test that catches one of them tells you nothing about the others. System facts are as of November 2026.\n\nChapters\n0:00 A model that obeys every key\n0:54 What is it for?\n1:39 One room, three jobs\n4:54 Placing the real systems\n6:33 What would show it?\n9:26 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/11-frontier-simulators.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/11-frontier-simulators.html",
     "tags": [
       "world models lab",
@@ -189,14 +198,15 @@
       "cosmos",
       "world simulators"
     ],
-    "viewCount": 96637
+    "viewCount": 96637,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-12-useful-world-model",
     "title": "Is it a useful world model? | World Models Lab 12",
-    "durationSeconds": 410.232,
-    "megabytes": 25.4,
-    "synopsis": "A world model with flawless pictures drives a robot to its goal zero times out of sixteen. One that draws a smear gets there every time. This lecture puts six toy world models through live tests for realism, action response, drift, memory and recovery, then hands each one to a planner, to find out which tests tell you whether a model can help something act.\n\nChapters\n0:00 The sharp one and the blurry one\n0:27 What \"good\" could mean\n1:05 A judge that never sees the truth\n1:35 Does the future depend on the action?\n3:23 Which failures matter?\n5:27 What the real benchmarks find\n6:18 The questions to ask\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/12-useful-world-model.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 559.333,
+    "megabytes": 32.2,
+    "synopsis": "A world model with flawless pictures drives a robot to its goal zero times out of sixteen. One that draws a smear gets there every time. This lecture puts six toy world models through live tests for realism, action response, drift, memory and recovery, then hands each one to a planner, to find out which tests tell you whether a model can help something act.\n\nChapters\n0:00 The sharp one and the blurry one\n0:38 What \"good\" could mean\n1:29 A judge that never sees the truth\n2:10 Does the future depend on the action?\n4:50 Which failures matter?\n7:35 What the real benchmarks find\n8:43 The questions to ask\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/12-useful-world-model.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/12-useful-world-model.html",
     "tags": [
       "world models lab",
@@ -206,14 +216,15 @@
       "world models",
       "benchmarks"
     ],
-    "viewCount": 77309
+    "viewCount": 77309,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-13-robots",
     "title": "Robots | World Models Lab 13",
-    "durationSeconds": 400.733,
-    "megabytes": 24.2,
-    "synopsis": "A robot can use a learned model to rank options before it moves: which push to make, or which policy to ship. This lecture runs both jobs in a small pushing world, breaks the model in three different ways, and shows which mistakes a ranking survives and which ones destroy it.\n\nChapters\n0:00 Wrong on every push\n0:37 Trying it in the model first\n1:17 The order is what counts\n3:08 Ranking whole policies\n5:20 When the model is the policy\n6:06 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/13-robots.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 557.0,
+    "megabytes": 32.4,
+    "synopsis": "A robot can use a learned model to rank options before it moves: which push to make, or which policy to ship. This lecture runs both jobs in a small pushing world, breaks the model in three different ways, and shows which mistakes a ranking survives and which ones destroy it.\n\nChapters\n0:00 Wrong on every push\n0:50 Trying it in the model first\n1:50 The order is what counts\n4:26 Ranking whole policies\n7:26 When the model is the policy\n8:25 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/13-robots.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/13-robots.html",
     "tags": [
       "world models lab",
@@ -223,14 +234,15 @@
       "diffusion policy",
       "vla"
     ],
-    "viewCount": 61848
+    "viewCount": 61848,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-14-molecules-through-time",
     "title": "Molecules through time | World Models Lab 14",
-    "durationSeconds": 392.3,
-    "megabytes": 30.4,
-    "synopsis": "Simulating a molecule means taking millions of tiny steps and mostly waiting. This lecture runs a toy molecule beside learned models that jump a thousand steps at a time, and works out why the model with the lowest prediction error is the one that gets the physics most wrong.\n\nChapters\n0:00 Mostly waiting\n0:36 The simulator\n1:55 Learning the jump\n2:28 The model that wins and fails\n3:24 Letting it be random\n4:21 How to check it\n5:55 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/14-molecules-through-time.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 577.367,
+    "megabytes": 41.3,
+    "synopsis": "Simulating a molecule means taking millions of tiny steps and mostly waiting. This lecture runs a toy molecule beside learned models that jump a thousand steps at a time, and works out why the model with the lowest prediction error is the one that gets the physics most wrong.\n\nChapters\n0:00 Mostly waiting\n0:52 The simulator\n2:55 Learning the jump\n3:43 The model that wins and fails\n5:04 Letting it be random\n6:22 How to check it\n8:45 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/14-molecules-through-time.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/14-molecules-through-time.html",
     "tags": [
       "world models lab",
@@ -240,14 +252,15 @@
       "proteins",
       "flow matching"
     ],
-    "viewCount": 49478
+    "viewCount": 49478,
+    "voice": "Qwen3-TTS"
   },
   {
     "key": "wml-15-fields-weather-physics",
     "title": "Fields: weather and physics | World Models Lab 15",
-    "durationSeconds": 414.133,
-    "megabytes": 36.1,
-    "synopsis": "Two forecasts of the same turbulent fluid. One looks real, the other is a smudge, and the smudge gets the better score. This lecture rolls a model forward on a toy 2-D flow, works out why squared error rewards blur, and builds the scores and the ensembles that weather models use to answer it. The last lecture of the course.\n\nChapters\n0:00 The smudge wins\n0:30 A forecast is a long rollout\n1:39 Where the blur comes from\n3:10 Catching the smudge\n4:06 Several sharp answers\n5:32 Real weather models\n6:12 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/15-fields-weather-physics.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "durationSeconds": 588.033,
+    "megabytes": 45.9,
+    "synopsis": "Two forecasts of the same turbulent fluid. One looks real, the other is a smudge, and the smudge gets the better score. This lecture rolls a model forward on a toy 2-D flow, works out why squared error rewards blur, and builds the scores and the ensembles that weather models use to answer it. The last lecture of the course.\n\nChapters\n0:00 The smudge wins\n0:46 A forecast is a long rollout\n2:18 Where the blur comes from\n4:22 Catching the smudge\n5:56 Several sharp answers\n7:57 Real weather models\n8:53 What to take away\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/15-fields-weather-physics.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
     "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/15-fields-weather-physics.html",
     "tags": [
       "world models lab",
@@ -257,6 +270,7 @@
       "neural operators",
       "pde"
     ],
-    "viewCount": 39582
+    "viewCount": 39582,
+    "voice": "Qwen3-TTS"
   }
 ]

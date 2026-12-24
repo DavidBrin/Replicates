@@ -308,7 +308,7 @@ export const projects: ProjectInfo[] = [
     // An original project, not a replica: this names the kind of product it belongs to.
     replicaOf: { name: "online courses (an original project, not a replica)", url: "https://en.wikipedia.org/wiki/Massive_open_online_course" },
     folder: "world-models-lab",
-    stack: ["HTML", "JavaScript", "Python", "PyTorch", "GSAP", "Kokoro-82M", "ffmpeg"],
+    stack: ["HTML", "JavaScript", "Python", "PyTorch", "GSAP", "Qwen3-TTS", "ffmpeg"],
     testStats: "36 unit tests, plus a browser test of all 53 pages at two widths",
     builtWith: "Research agents, a fact-check, and one agent per lesson and lecture, run by Claude",
     liveUrl: "https://world-models-lab-drab.vercel.app",
