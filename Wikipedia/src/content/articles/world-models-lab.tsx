@@ -39,6 +39,7 @@ export const sections: Array<{ id: string; heading: string }> = [
   { id: "Limitations", heading: "Limitations" },
   { id: "See_also", heading: "See also" },
   { id: "References", heading: "References" },
+  { id: "External_links", heading: "External links" },
 ];
 
 export const worldModelsLab: ArticleModule = {
@@ -66,7 +67,15 @@ export const worldModelsLab: ArticleModule = {
           { label: "Creator", value: "David" },
           { label: "Subject", value: "Language models, world models, scientific prediction" },
           { label: "Length", value: "13 weeks, 15 lessons" },
-          { label: "Lectures", value: `15 (${WORLD_MODELS_LAB_TOTAL_MINUTES} minutes in total)` },
+          {
+            label: "Lectures",
+            value: (
+              <>
+                <ExternalLink href={WORLD_MODELS_LAB_PLAYLIST_URL}>Playlist of 15</ExternalLink>{" "}
+                ({WORLD_MODELS_LAB_TOTAL_MINUTES} minutes in total)
+              </>
+            ),
+          },
           { label: "Built with", value: project.stack.join(", ") },
           { label: "Repository", value: <><code>DavidBrin/world-models-lab</code> (private)</> },
           { label: "Released", value: "November 2026; lectures December 2026" },
@@ -109,7 +118,9 @@ export const worldModelsLab: ArticleModule = {
         <P>
           The lessons are numbered in the order they are meant to be taken. Lesson
           8 covers three weeks of project work, from a first dynamics model to a
-          planning agent.<Ref n={1} />
+          planning agent.<Ref n={1} /> The running times link to the lectures, which
+          can also be watched in order as a{" "}
+          <ExternalLink href={WORLD_MODELS_LAB_PLAYLIST_URL}>playlist</ExternalLink>.
         </P>
         {PARTS.map((part) => (
           <WikiTable key={part.name}>
@@ -253,6 +264,17 @@ export const worldModelsLab: ArticleModule = {
             </span>,
           ]}
         />
+      </Section>
+
+      <Section heading="External links">
+        <ul className="list-disc pl-6">
+          <li>
+            <ExternalLink href={project.liveUrl}>World Models Lab</ExternalLink>, the course site
+          </li>
+          <li>
+            <ExternalLink href={WORLD_MODELS_LAB_PLAYLIST_URL}>World Models Lab: all 15 lectures</ExternalLink>, playlist on the YouTube replica
+          </li>
+        </ul>
       </Section>
 
       <Categories categories={["Artificial intelligence", "Online courses", "2026 establishments"]} />
