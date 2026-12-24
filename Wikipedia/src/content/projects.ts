@@ -302,6 +302,19 @@ export const projects: ProjectInfo[] = [
     ],
   },
   {
+    name: "World Models Lab",
+    slug: "World_Models_Lab",
+    tagline: "a 13-week course on how AI predicts, with a lecture for every lesson",
+    // An original project, not a replica: this names the kind of product it belongs to.
+    replicaOf: { name: "online courses (an original project, not a replica)", url: "https://en.wikipedia.org/wiki/Massive_open_online_course" },
+    folder: "world-models-lab",
+    stack: ["HTML", "JavaScript", "Python", "PyTorch", "GSAP", "Kokoro-82M", "ffmpeg"],
+    testStats: "36 unit tests, plus a browser test of all 53 pages at two widths",
+    builtWith: "Research agents, a fact-check, and one agent per lesson and lecture, run by Claude",
+    liveUrl: "https://world-models-lab-drab.vercel.app",
+    screenshots: ["David-Internet/public/content/world-models-lab/screenshots/lesson-weather.png"],
+  },
+  {
     name: "Verilog",
     slug: "Verilog",
     tagline: "an 8-state Viterbi decoder you can watch think",

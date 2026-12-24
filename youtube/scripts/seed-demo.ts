@@ -183,6 +183,21 @@ interface DemoAsset {
    * shelf; a video of one's own names its own channel (see `DAVID_CHANNEL`).
    */
   readonly channel?: ChannelSpec;
+  /**
+   * A 1280×720 JPEG in `public/demo-media/` to use as the thumbnail. Without
+   * one the video gets a generated title card, because a still can't be pulled
+   * out of a fetched container; a video of one's own can bring its own.
+   */
+  readonly poster?: string;
+  /** A WebVTT file in `public/demo-media/`, added as the English track. */
+  readonly captions?: string;
+  /** A public playlist on the video's channel; created on first sight, appended to in catalogue order. */
+  readonly playlist?: PlaylistSpec;
+}
+
+interface PlaylistSpec {
+  readonly title: string;
+  readonly description: string;
 }
 
 interface ChannelSpec {
@@ -214,6 +229,60 @@ const DAVID_CHANNEL: ChannelSpec = {
     "The person behind David's Internet. Videos about the projects on david-internet.vercel.app.",
   palette: ["#ffffff", "#202124", "#4285f4"],
 };
+
+/** The course lectures' channel. */
+const LAB_CHANNEL: ChannelSpec = {
+  handle: "worldmodelslab",
+  name: "World Models Lab",
+  monogram: "WM",
+  email: "worldmodelslab@seed.invalid",
+  description:
+    "Fifteen animated lectures: how 2026 language models work, world models, and prediction models for robots, molecules and weather. " +
+    "The interactive lessons are at world-models-lab-drab.vercel.app.",
+  palette: ["#2b4fe0", "#ffffff", "#8296ec"],
+};
+
+const LAB_PLAYLIST: PlaylistSpec = {
+  title: "World Models Lab: all 15 lectures",
+  description:
+    "The whole course in order. Part I: how 2026 LLMs work (1 to 6). Part II: world models (7 to 12). Part III: robots, molecules and weather (13 to 15).",
+};
+
+/**
+ * The World Models Lab lectures, from `seed/lectures.json`.
+ *
+ * That file is written by `lectures/engine/export_youtube.py` in the
+ * world-models-lab repository, which also copies each lecture's MP4, thumbnail
+ * and captions into `public/demo-media/`. Add them alone, without a network
+ * request, with `pnpm seed:demo --all --only=wml-`.
+ */
+const LECTURES: readonly DemoAsset[] = (
+  JSON.parse(readFileSync(new URL("./seed/lectures.json", import.meta.url), "utf8")) as {
+    readonly key: string;
+    readonly title: string;
+    readonly synopsis: string;
+    readonly tags: readonly string[];
+    readonly sourcePage: string;
+    readonly durationSeconds: number;
+    readonly megabytes: number;
+    readonly viewCount: number;
+  }[]
+).map((lecture) => ({
+  ...lecture,
+  attribution: "David, World Models Lab. Narration: Kokoro-82M, a synthetic voice (Apache 2.0).",
+  licence: "All rights reserved",
+  licenceUrl: "https://david-internet.vercel.app/about",
+  category: "Education",
+  palette: LAB_CHANNEL.palette,
+  urls: [],
+  extension: "mp4",
+  width: 1920,
+  height: 1080,
+  channel: LAB_CHANNEL,
+  poster: `${lecture.key}.jpg`,
+  captions: `${lecture.key}.vtt`,
+  playlist: LAB_PLAYLIST,
+}));
 
 /**
  * The catalogue.
@@ -421,6 +490,8 @@ const ASSETS: readonly DemoAsset[] = [
     durationSeconds: 734,
     megabytes: 33.9,
   },
+  // Last, so `--limit=N` keeps meaning what the entries above say it means.
+  ...LECTURES,
 ];
 
 /**
@@ -440,15 +511,17 @@ const CACHE_DIR = fileURLToPath(new URL("public/demo-media/", PROJECT_ROOT));
 interface Options {
   readonly all: boolean;
   readonly limit: number;
+  readonly only: string;
 }
 
-const USAGE = `pnpm seed:demo [--all] [--limit=N]
+const USAGE = `pnpm seed:demo [--all] [--limit=N] [--only=PREFIX]
 
 Fetches Creative Commons video and adds it to the library as progressive
 uploads, with the licensor's credit stored beside each video.
 
   --all       Ignore the ${DEFAULT_MAX_MEGABYTES} MB per-asset download budget.
   --limit=N   Add at most N assets.
+  --only=P    Consider only assets whose key starts with P (e.g. --only=wml-).
 
 This is the only command in the repository that uses the network. Downloads are
 cached in public/demo-media/ (gitignored); a second run re-uses them.
@@ -458,7 +531,7 @@ async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
 
   const [corpusModule, generateClips, thumbnails, dbModule, blobModule, blobKeysModule,
-    videosRepo, channelsRepo, usersRepo, searchModule] = await Promise.all([
+    videosRepo, channelsRepo, usersRepo, captionsRepo, playlistsRepo, searchModule] = await Promise.all([
     import("./seed/corpus"),
     import("./seed/generate-clips"),
     import("./seed/thumbnails"),
@@ -468,11 +541,15 @@ async function main(): Promise<void> {
     import("@/adapters/repositories/videos"),
     import("@/adapters/repositories/channels"),
     import("@/adapters/repositories/users"),
+    import("@/adapters/repositories/captions"),
+    import("@/adapters/repositories/playlists"),
     import("@/adapters/search/postgres"),
   ]);
 
   const wanted = ASSETS.filter(
-    (asset) => options.all || asset.megabytes <= DEFAULT_MAX_MEGABYTES,
+    (asset) =>
+      asset.key.startsWith(options.only) &&
+      (options.all || asset.megabytes <= DEFAULT_MAX_MEGABYTES),
   ).slice(0, options.limit);
 
   if (wanted.length === 0) {
@@ -547,6 +624,20 @@ async function main(): Promise<void> {
       return channel;
     }
 
+    /** Append to the owner's playlist of that title, creating it if it isn't there. */
+    async function fileInPlaylist(spec: PlaylistSpec, ownerId: string, videoId: string) {
+      const owned = await db.query(
+        `select id from playlists where owner_id = $1 and title = $2`,
+        [ownerId, spec.title],
+      );
+      const id =
+        (owned[0]?.id as string | undefined) ??
+        (await playlistsRepo.createPlaylist(db, { ownerId, ...spec, visibility: "public" })).id;
+      if (await playlistsRepo.addVideo(db, id, videoId)) {
+        log(`  filed ${videoId} in /playlist?list=${id}`);
+      }
+    }
+
     /* ---------------------------------------------------------- videos -- */
 
     let added = 0;
@@ -582,19 +673,42 @@ async function main(): Promise<void> {
       // A generated card, not a frame: pulling a still out of a fetched
       // container needs a demuxer (research/01 §9.2), and a placeholder that
       // pretended otherwise would be the one dishonest pixel in the corpus.
-      const poster = await browser.renderPosterCard({
-        spec: titleCardSpec(asset),
-        atSeconds: 1.2,
-        width: 1280,
-        height: 720,
-      });
+      const poster =
+        asset.poster === undefined
+          ? await browser.renderPosterCard({
+              spec: titleCardSpec(asset),
+              atSeconds: 1.2,
+              width: 1280,
+              height: 720,
+            })
+          : new Uint8Array(await readFile(join(CACHE_DIR, asset.poster)));
       const thumbnail = await thumbnails.storeThumbnail(store, id, poster);
 
       await videosRepo.updateVideo(db, id, {
         progressiveKey: key,
         thumbnailKey: thumbnail.key,
       });
+
+      if (asset.captions !== undefined) {
+        const track = new Uint8Array(await readFile(join(CACHE_DIR, asset.captions)));
+        const blobKey = blobKeys.captions(id, "en");
+        await store.put(blobKey, track, {
+          contentType: "text/vtt",
+          contentLength: track.byteLength,
+          immutable: true,
+        });
+        await captionsRepo.addUploadedCaptionTrack(db, {
+          videoId: id,
+          language: "en",
+          label: "English",
+          blobKey,
+        });
+      }
+
       await videosRepo.publishVideo(db, id);
+      if (asset.playlist !== undefined) {
+        await fileInPlaylist(asset.playlist, channel.ownerId, id);
+      }
 
       // Raw SQL, and the only statement this script issues, for the reason
       // `DemoAsset.viewCount` gives: the column has no setter on purpose.
@@ -652,8 +766,12 @@ function describe(asset: DemoAsset): string {
     `Licence: ${asset.licence} — ${asset.licenceUrl}`,
     `Source: ${asset.sourcePage}`,
     "",
-    "Stored and served unmodified on the progressive pipeline. The poster frame",
-    "is generated by this project, not extracted from the film.",
+    ...(asset.poster === undefined
+      ? [
+          "Stored and served unmodified on the progressive pipeline. The poster frame",
+          "is generated by this project, not extracted from the film.",
+        ]
+      : ["Stored and served unmodified on the progressive pipeline."]),
   ].join("\n");
 }
 
@@ -764,9 +882,16 @@ function hash32(value: string): number {
 function parseOptions(argv: readonly string[]): Options {
   let all = false;
   let limit = ASSETS.length;
+  let only = "";
   for (const argument of argv) {
     const [name, value] = argument.split("=", 2);
     if (name === "--all") all = true;
+    else if (name === "--only") {
+      if (!value || !ASSETS.some((asset) => asset.key.startsWith(value))) {
+        throw new Error(`--only needs a key prefix that matches an asset (got "${value ?? ""}").`);
+      }
+      only = value;
+    }
     else if (name === "--limit") {
       // `--limit=2`, not `--limit 2`. Written as a rejection rather than a
       // coercion because the coercion was silent and wrong in the same breath:
@@ -790,7 +915,7 @@ function parseOptions(argv: readonly string[]): Options {
       throw new Error(`Unknown option ${name}. Run with --help.`);
     }
   }
-  return { all, limit };
+  return { all, limit, only };
 }
 
 function formatBytes(bytes: number): string {

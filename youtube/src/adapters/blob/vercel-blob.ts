@@ -230,6 +230,14 @@ export class VercelBlobStore implements BlobStore {
     const headers = new Headers();
     if (range) headers.set("range", formatRangeHeader(range));
     if (ifRange) headers.set("if-range", ifRange);
+    /**
+     * Never a compressed body. The CDN brotli-encodes text above about a
+     * kilobyte and sends it without a `Content-Length`, which `get` reads the
+     * object's size from: a ten-kilobyte `.vtt` was served as an empty 200 with
+     * a year of `immutable` on it, while the seeded tracks, all under 500
+     * bytes, were fine.
+     */
+    headers.set("accept-encoding", "identity");
 
     const response = await this.fetchImpl(this.urlFor(key), { headers });
 

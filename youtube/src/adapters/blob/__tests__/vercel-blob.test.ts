@@ -234,6 +234,29 @@ describe("get", () => {
     expect(await readAll(result.body)).toBe("hello world");
   });
 
+  it("asks for an uncompressed body, so a caption file keeps its length", async () => {
+    const vtt = "WEBVTT\n\n" + "00:00.000 --> 00:01.000\nline\n\n".repeat(80);
+    // What the CDN does: text over about 1 kB comes back encoded, with no length.
+    const { fetchImpl, requests } = makeFetch([
+      () =>
+        new Response(vtt, {
+          status: 200,
+          headers: {
+            "content-type": "text/vtt",
+            ...(requests[0]!.headers.get("accept-encoding") === "identity"
+              ? { "content-length": String(vtt.length) }
+              : { "content-encoding": "br" }),
+          },
+        }),
+    ]);
+    const store = new VercelBlobStore({ token: TOKEN, client: makeFake().client, fetch: fetchImpl });
+
+    const result = await store.get("videos/v1/captions-uploaded-en.vtt");
+
+    expect(result.metadata.size).toBe(vtt.length);
+    expect(await readAll(result.body)).toBe(vtt);
+  });
+
   it("forwards a range and echoes what the CDN actually returned", async () => {
     const fake = makeFake();
     const { fetchImpl, requests } = makeFetch([

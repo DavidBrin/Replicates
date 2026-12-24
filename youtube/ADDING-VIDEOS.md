@@ -210,6 +210,21 @@ Two things the corpus enforces, both of which fail loudly rather than silently:
 
 ---
 
+## The course lectures
+
+The fifteen World Models Lab lectures come from the `world-models-lab` repository. Its
+`lectures/engine/export_youtube.py` copies each MP4, thumbnail (`.jpg`) and caption file (`.vtt`)
+into `public/demo-media/` and writes `scripts/seed/lectures.json`. Then:
+
+```bash
+pnpm seed:demo --all --only=wml-      # these fifteen only, no network request
+```
+
+They go on their own channel (`@worldmodelslab`) and into one public playlist, in order. Any other
+asset can use the same fields: `poster`, `captions` and `playlist` on its `ASSETS` entry.
+
+---
+
 ## Removing a video
 
 `/studio` can discard an upload that **never finished**, and deliberately

@@ -89,8 +89,8 @@ export const davidsInternet: ArticleModule = {
           and <code>research/</code> directory. The search engine was the
           first live deployment, in September 2026. Linear, Notion, YouTube,
           David-Smash, Fake Phone, Bet, FL Studio, Dollar Pixels, Island Empire
-          and Risk are live. Art Wall, Leaders, Catfish Caper and Softserve are
-          separate live apps, not replicas. The interactive demos already run on
+          and Risk are live. Art Wall, Leaders, Catfish Caper, Softserve and
+          World Models Lab are separate live projects, not replicas. The interactive demos already run on
           the search site, so their Website links are live.
         </P>
       </Section>
@@ -101,7 +101,7 @@ export const davidsInternet: ArticleModule = {
           a workspace tool, a video platform, a fighting game, a personal-safety
           app, a prediction market, a pixel-grid homepage, a browser DAW, two
           turn-based strategy games, a board game, a maze game, an AI program
-          builder, and a public drawing wall.
+          builder, an online course, and a public drawing wall.
         </P>
         <WikiTable>
           <thead>
@@ -187,6 +187,9 @@ export const davidsInternet: ArticleModule = {
           </li>
           <li>
             <WikiLink to="Softserve">Softserve</WikiLink>
+          </li>
+          <li>
+            <WikiLink to="World_Models_Lab">World Models Lab</WikiLink>
           </li>
           <li>
             <WikiLink to="Linear_(replica)">Linear (replica)</WikiLink>

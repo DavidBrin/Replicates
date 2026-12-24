@@ -283,6 +283,14 @@ export const softserveMeta: ArticleMeta = {
   lastEdited: "22 December 2026",
 };
 
+export const worldModelsLabMeta: ArticleMeta = {
+  slug: projectSlug("World Models Lab"),
+  title: "World Models Lab",
+  shortDescription: "A 13-week course on language models, world models and scientific prediction",
+  categories: ["Artificial intelligence", "Online courses", "2026 establishments"],
+  lastEdited: "23 December 2026",
+};
+
 /** Every registered article's metadata, in registry order. */
 export const articleMetas: ArticleMeta[] = [
   davidsInternetMeta,
@@ -318,4 +326,5 @@ export const articleMetas: ArticleMeta[] = [
   autonomousCarMeta,
   catfishCaperMeta,
   softserveMeta,
+  worldModelsLabMeta,
 ];

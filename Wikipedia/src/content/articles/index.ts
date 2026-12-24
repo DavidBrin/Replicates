@@ -32,6 +32,7 @@ import { leaders } from "./leaders";
 import { autonomousCar } from "./autonomous-car";
 import { catfishCaper } from "./catfish-caper";
 import { softserve } from "./softserve";
+import { worldModelsLab } from "./world-models-lab";
 
 // `Sandbox` (./sandbox.tsx) proved the registry -> primitives pipeline and
 // stays on disk, unregistered, as a reference for future article authoring.
@@ -69,4 +70,5 @@ export const articles: ArticleRegistry = {
   [autonomousCar.meta.slug]: autonomousCar,
   [catfishCaper.meta.slug]: catfishCaper,
   [softserve.meta.slug]: softserve,
+  [worldModelsLab.meta.slug]: worldModelsLab,
 };
