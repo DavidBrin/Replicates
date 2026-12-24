@@ -632,19 +632,17 @@ export function FullscreenExitIcon(props: IconProps) {
  * whole logo occupies a 93×20 box inside a 129×56 slot in the masthead — and
  * the brand red `#f03`, which is a colour value rather than a mark.
  *
- * The badge below is an original construction and is deliberately *not* the
- * captured silhouette: a plain 28×20 rounded rectangle at radius 6 with a
- * centred play triangle knocked out by `evenodd`, so the triangle takes
- * whatever is behind the mark rather than a hard-coded white. The real badge's
- * outline is a squircle with concave sides — recognisable, and therefore the
- * one thing not to redraw from.
+ * This is DaveTube's own mark: a plain 28×20 rounded rectangle at radius 6 with
+ * a "D" knocked out by `evenodd`, so the letter takes whatever is behind the
+ * mark rather than a hard-coded white. It carries a D, not a play triangle, so
+ * that nobody mistakes this site for the real one.
  */
-export function PlayBadgeIcon({ size = 20, ...props }: IconProps) {
+export function DBadgeIcon({ size = 20, ...props }: IconProps) {
   return (
     <Glyph size={size} viewBox="0 0 28 20" {...props}>
       <path
         fillRule="evenodd"
-        d="M6 0h16a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6Zm5 5.6v8.8L18.6 10 11 5.6Z"
+        d="M6 0h16a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6Zm3 4.5v11h4a5.5 5.5 0 0 0 0-11H9Zm3 2.8h1a2.7 2.7 0 0 1 0 5.4h-1V7.3Z"
       />
     </Glyph>
   );

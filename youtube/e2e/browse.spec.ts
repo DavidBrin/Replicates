@@ -138,7 +138,7 @@ test.describe("the watch page", () => {
     // The watch page sits outside the `(main)` group because theatre mode
     // rearranges its two columns, and it went without chrome for that reason.
     await gotoAndSettle(page, `/watch?v=${FIXTURE.videos.river.id}`);
-    await expect(page.getByRole("link", { name: "YouTube Home" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "DaveTube Home" })).toBeVisible();
   });
 
   /**

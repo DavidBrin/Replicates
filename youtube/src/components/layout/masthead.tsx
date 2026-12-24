@@ -10,7 +10,7 @@ import {
   MenuIcon,
   MicIcon,
   MoreVerticalIcon,
-  PlayBadgeIcon,
+  DBadgeIcon,
   PlusIcon,
   SearchIcon,
 } from "@/components/icons";
@@ -64,7 +64,7 @@ export interface MastheadProps {
  *
  * The measured slot is 129×56 with a 93×20 SVG inside it, and the mark is
  * **drawn here rather than reproduced** — see `src/components/icons.tsx`. What
- * is kept from the measurement is the lockup: a red play badge followed by the
+ * is kept from the measurement is the lockup: a red "D" badge followed by the
  * product name at display weight, sitting in a 129px slot with the mark
  * starting 16px in.
  *
@@ -76,10 +76,10 @@ function Logo() {
   return (
     <Link
       href="/"
-      aria-label="YouTube Home"
-      className="flex h-14 w-[129px] shrink-0 items-center pl-4"
+      aria-label="DaveTube Home"
+      className="flex h-14 min-w-[129px] shrink-0 items-center pl-4"
     >
-      <PlayBadgeIcon
+      <DBadgeIcon
         size={28}
         className="text-[var(--yt-static-brand-red)]"
         // The badge is 28×20 rather than square; `size` drives the height and
@@ -87,7 +87,7 @@ function Logo() {
         style={{ width: 39, height: 28 }}
       />
       <span className="ml-1 text-[20px] leading-[20px] font-[var(--yt-weight-bold)] tracking-[-0.5px] text-[var(--yt-wordmark-text)]">
-        YouTube
+        DaveTube
       </span>
     </Link>
   );
@@ -326,7 +326,7 @@ function EndCluster({
       >
         <MenuSection>
           <MenuItem>Your channel</MenuItem>
-          <MenuItem>YouTube Studio</MenuItem>
+          <MenuItem>DaveTube Studio</MenuItem>
           <MenuItem>Sign out</MenuItem>
         </MenuSection>
       </Menu>

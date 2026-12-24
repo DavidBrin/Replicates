@@ -200,7 +200,7 @@ describe("Guide — signed out", () => {
     }
     expect(screen.getByRole("heading", { name: "Explore" })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "More from YouTube" }),
+      screen.getByRole("heading", { name: "More from DaveTube" }),
     ).toBeInTheDocument();
   });
 

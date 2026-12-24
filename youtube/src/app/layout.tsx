@@ -51,11 +51,11 @@ import {
 
 export const metadata: Metadata = {
   title: {
-    default: "YouTube",
-    template: "%s - YouTube",
+    default: "DaveTube",
+    template: "%s - DaveTube",
   },
   description: "Enjoy the videos and music you love, upload original content, and share it all.",
-  applicationName: "YouTube",
+  applicationName: "DaveTube",
   formatDetection: {
     telephone: false,
     date: false,

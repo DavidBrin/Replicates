@@ -12,7 +12,7 @@ import {
   HistoryIcon,
   HomeIcon,
   MusicIcon,
-  PlayBadgeIcon,
+  DBadgeIcon,
   ShoppingIcon,
   ShortsIcon,
   SubscriptionsIcon,
@@ -102,10 +102,10 @@ const EXPLORE_ENTRIES: readonly GuideEntryDefinition[] = [
 ];
 
 const EXPLORE_MORE_ENTRIES: readonly GuideEntryDefinition[] = [
-  { label: "Live", href: "/channel/live", icon: <PlayBadgeIcon size={24} /> },
-  { label: "Gaming", href: "/gaming", icon: <PlayBadgeIcon size={24} /> },
-  { label: "News", href: "/channel/news", icon: <PlayBadgeIcon size={24} /> },
-  { label: "Sport", href: "/channel/sport", icon: <PlayBadgeIcon size={24} /> },
+  { label: "Live", href: "/channel/live", icon: <DBadgeIcon size={24} /> },
+  { label: "Gaming", href: "/gaming", icon: <DBadgeIcon size={24} /> },
+  { label: "News", href: "/channel/news", icon: <DBadgeIcon size={24} /> },
+  { label: "Sport", href: "/channel/sport", icon: <DBadgeIcon size={24} /> },
 ];
 
 /**
@@ -119,10 +119,10 @@ const EXPLORE_MORE_ENTRIES: readonly GuideEntryDefinition[] = [
  * which is why it is data here rather than a constant in the markup.
  */
 const MORE_ENTRIES: readonly GuideEntryDefinition[] = [
-  { label: "YouTube Premium", href: "/premium", icon: <PlayBadgeIcon size={24} /> },
-  { label: "YouTube TV", href: "/tv", icon: <PlayBadgeIcon size={24} /> },
-  { label: "YouTube Music", href: "/music", icon: <PlayBadgeIcon size={24} /> },
-  { label: "YouTube Kids", href: "/kids", icon: <PlayBadgeIcon size={24} /> },
+  { label: "DaveTube Premium", href: "/premium", icon: <DBadgeIcon size={24} /> },
+  { label: "DaveTube TV", href: "/tv", icon: <DBadgeIcon size={24} /> },
+  { label: "DaveTube Music", href: "/music", icon: <DBadgeIcon size={24} /> },
+  { label: "DaveTube Kids", href: "/kids", icon: <DBadgeIcon size={24} /> },
 ];
 
 const TRAILING_ENTRIES: readonly GuideEntryDefinition[] = [
@@ -144,12 +144,12 @@ const FOOTER_SECONDARY = [
   "Terms",
   "Privacy",
   "Policy & Safety",
-  "How YouTube works",
+  "How DaveTube works",
   "Test new features",
   "NFL Sunday Ticket",
 ] as const;
 
-const FOOTER_COPYRIGHT = "© 2026 Google LLC";
+const FOOTER_COPYRIGHT = "© 2026 DaveTube";
 
 /* --------------------------------------------------------------- pieces --- */
 
@@ -448,7 +448,7 @@ export function Guide({
         />
       </GuideSection>
 
-      <GuideSection title="More from YouTube">
+      <GuideSection title="More from DaveTube">
         {MORE_ENTRIES.map((entry) => (
           <GuideEntry
             key={entry.href}

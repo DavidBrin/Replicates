@@ -358,7 +358,7 @@ export function SearchResults({
     return (
       <EmptyState
         className={className}
-        title="Search YouTube"
+        title="Search DaveTube"
         body="Type in the box above to find videos and channels."
       />
     );

@@ -53,10 +53,10 @@ export default async function SignInPage({
         Sign in
       </h1>
       <p className="max-w-[400px] text-body text-secondary">
-        Signing in lets you upload, subscribe, comment and keep a watch
-        history. Accounts live in this application&apos;s own database.
+        Hey, this is the page where you would sign in if that existed. There is
+        no account creation yet, but feel free to type your email!
       </p>
-      <SignInForm next={next} />
+      <SignInForm />
     </div>
   );
 }

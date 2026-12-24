@@ -221,7 +221,7 @@ describe("SearchResults", () => {
 
   it("prompts rather than searching when there is no query", () => {
     render(<SearchResults state={state({ text: "" })} total={0} items={[]} />);
-    expect(screen.getByText("Search YouTube")).toBeInTheDocument();
+    expect(screen.getByText("Search DaveTube")).toBeInTheDocument();
     expect(screen.queryByText(/About/)).toBeNull();
   });
 
