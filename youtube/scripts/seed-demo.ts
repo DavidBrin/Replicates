@@ -193,6 +193,8 @@ interface DemoAsset {
   readonly captions?: string;
   /** A public playlist on the video's channel; created on first sight, appended to in catalogue order. */
   readonly playlist?: PlaylistSpec;
+  /** Reachable by its link only: not on the home page, the channel, or in search. */
+  readonly unlisted?: boolean;
 }
 
 interface PlaylistSpec {
@@ -266,10 +268,12 @@ const LECTURES: readonly DemoAsset[] = (
     readonly durationSeconds: number;
     readonly megabytes: number;
     readonly viewCount: number;
+    readonly unlisted?: boolean;
+    readonly voice?: string;
   }[]
 ).map((lecture) => ({
   ...lecture,
-  attribution: "David, World Models Lab. Narration: Kokoro-82M, a synthetic voice (Apache 2.0).",
+  attribution: `David, World Models Lab. Narration: ${lecture.voice ?? "Kokoro-82M"}, a synthetic voice (Apache 2.0).`,
   licence: "All rights reserved",
   licenceUrl: "https://david-internet.vercel.app/about",
   category: "Education",
@@ -281,7 +285,7 @@ const LECTURES: readonly DemoAsset[] = (
   channel: LAB_CHANNEL,
   poster: `${lecture.key}.jpg`,
   captions: `${lecture.key}.vtt`,
-  playlist: LAB_PLAYLIST,
+  ...(lecture.unlisted === true ? {} : { playlist: LAB_PLAYLIST }),
 }));
 
 /**
@@ -656,6 +660,7 @@ async function main(): Promise<void> {
         title: asset.title,
         description: describe(asset),
         category: asset.category,
+        visibility: asset.unlisted === true ? "unlisted" : "public",
         tags: [...asset.tags, asset.licence.toLowerCase()],
         pipeline: "progressive",
         durationSeconds: asset.durationSeconds,
@@ -722,19 +727,21 @@ async function main(): Promise<void> {
         ]);
       }
 
-      await new searchModule.PostgresSearchIndex(db).index({
-        id,
-        kind: "video",
-        title: asset.title,
-        description: describe(asset),
-        channelName: spec.name,
-        tags: asset.tags,
-        publishedAt: new Date(),
-        viewCount,
-        likeCount: 0,
-        dislikeCount: 0,
-        durationSeconds: asset.durationSeconds,
-      });
+      if (asset.unlisted !== true) {
+        await new searchModule.PostgresSearchIndex(db).index({
+          id,
+          kind: "video",
+          title: asset.title,
+          description: describe(asset),
+          channelName: spec.name,
+          tags: asset.tags,
+          publishedAt: new Date(),
+          viewCount,
+          likeCount: 0,
+          dislikeCount: 0,
+          durationSeconds: asset.durationSeconds,
+        });
+      }
 
       added += 1;
       log(`  added ${id}  ${asset.title} → @${spec.handle} — ${asset.attribution}`);

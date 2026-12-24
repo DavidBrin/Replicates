@@ -257,5 +257,25 @@
       "pde"
     ],
     "viewCount": 39582
+  },
+  {
+    "key": "wml-01-transformer-block-prof",
+    "title": "The 2026 transformer block (new narration, draft) | World Models Lab 01",
+    "durationSeconds": 625.666,
+    "megabytes": 49.1,
+    "synopsis": "The wiring of a transformer block has barely changed since 2017, but nearly every part inside it has been replaced. This lecture grows the 2017 block in three directions, depth, context length and parameter count, finds what breaks each time, and shows what DeepSeek V4, Kimi K3 and other 2026 models put in its place.\n\nChapters\n0:00 Same diagram, new parts\n0:51 Three things grew\n1:42 Depth: clear the path\n2:47 Length: position, then memory\n7:30 Size: run a slice\n8:24 Depth again: widen the stream\n9:45 Reading the next one\n\nInteractive lesson, with sources: https://world-models-lab-drab.vercel.app/lessons/01-transformer-block.html\nThe whole course: https://world-models-lab-drab.vercel.app/",
+    "sourcePage": "https://world-models-lab-drab.vercel.app/lessons/01-transformer-block.html",
+    "tags": [
+      "world models lab",
+      "lecture",
+      "machine learning",
+      "transformer",
+      "rope",
+      "swiglu",
+      "normalization"
+    ],
+    "viewCount": 0,
+    "unlisted": true,
+    "voice": "Qwen3-TTS"
   }
 ]
