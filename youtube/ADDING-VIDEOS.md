@@ -220,6 +220,16 @@ into `public/demo-media/` and writes `scripts/seed/lectures.json`. Then:
 pnpm seed:demo --all --only=wml-      # these fifteen only, no network request
 ```
 
+To publish a new version of lectures that are already up, add `--replace`:
+
+```bash
+pnpm seed:demo --all --only=wml-05 --replace
+```
+
+The link, publish date, views, comments and playlist spot stay. The new files go in under new names
+(everything is cached as immutable), the rows are switched over together, and then the old files are
+deleted.
+
 They go on their own channel (`@worldmodelslab`) and into one public playlist, in order. Any other
 asset can use the same fields: `poster`, `captions` and `playlist` on its `ASSETS` entry.
 

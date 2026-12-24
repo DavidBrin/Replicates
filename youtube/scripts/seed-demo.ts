@@ -516,9 +516,10 @@ interface Options {
   readonly all: boolean;
   readonly limit: number;
   readonly only: string;
+  readonly replace: boolean;
 }
 
-const USAGE = `pnpm seed:demo [--all] [--limit=N] [--only=PREFIX]
+const USAGE = `pnpm seed:demo [--all] [--limit=N] [--only=PREFIX [--replace]]
 
 Fetches Creative Commons video and adds it to the library as progressive
 uploads, with the licensor's credit stored beside each video.
@@ -526,6 +527,9 @@ uploads, with the licensor's credit stored beside each video.
   --all       Ignore the ${DEFAULT_MAX_MEGABYTES} MB per-asset download budget.
   --limit=N   Add at most N assets.
   --only=P    Consider only assets whose key starts with P (e.g. --only=wml-).
+  --replace   Give videos that are already in the library this run's file,
+              poster, captions and description. The link, publish date, views,
+              comments and playlists stay. The old files are deleted. Needs --only.
 
 This is the only command in the repository that uses the network. Downloads are
 cached in public/demo-media/ (gitignored); a second run re-uses them.
@@ -642,13 +646,111 @@ async function main(): Promise<void> {
       }
     }
 
+    /* ----------------------------------------------------- replacement -- */
+
+    /**
+     * Swap the files behind a video that is already published.
+     *
+     * Every blob is served `immutable`, so new bytes at an old key would keep
+     * playing the old video out of caches. Each version gets its own directory,
+     * named by the hash of the file. That also makes a rerun safe: a video that
+     * already points at this hash is only tidied.
+     *
+     * The order matters. Upload, check, repoint the rows in one transaction, and
+     * only then delete, so an interrupted run always leaves a playable video.
+     */
+    async function replaceFiles(asset: DemoAsset, bytes: Uint8Array, id: string) {
+      const video = await videosRepo.getVideo(db, id);
+      if (video === null) throw new Error(`No video ${id} to replace.`);
+      if (asset.poster === undefined || asset.captions === undefined) {
+        throw new Error(`${asset.key}: --replace needs a poster and captions.`);
+      }
+      const poster = new Uint8Array(await readFile(join(CACHE_DIR, asset.poster)));
+      const track = new Uint8Array(await readFile(join(CACHE_DIR, asset.captions)));
+      const revision = createHash("sha256").update(bytes).update(poster).update(track).digest("hex").slice(0, 12);
+      const base = `${blobKeys.videoPrefix(id)}${revision}/`;
+      const files = [
+        { key: `${base}source.${asset.extension}`, body: bytes, contentType: asset.extension === "webm" ? "video/webm" : "video/mp4" },
+        { key: `${base}thumb-maxres.jpg`, body: poster, contentType: "image/jpeg" },
+        { key: `${base}captions-uploaded-en.vtt`, body: track, contentType: "text/vtt" },
+      ] as const;
+      const [source, thumb, captions] = files;
+
+      if (video.progressiveKey !== source.key) {
+        for (const file of files) {
+          await store.put(file.key, file.body, {
+            contentType: file.contentType,
+            contentLength: file.body.byteLength,
+            immutable: true,
+          });
+          const stored = await store.head(file.key);
+          if (stored.size !== file.body.byteLength) {
+            throw new Error(`${file.key}: stored ${stored.size} of ${file.body.byteLength} bytes; nothing was replaced.`);
+          }
+        }
+        await db.transaction(async (tx) => {
+          await videosRepo.updateVideo(tx, id, {
+            title: asset.title,
+            description: describe(asset),
+            durationSeconds: asset.durationSeconds,
+            width: asset.width,
+            height: asset.height,
+            progressiveKey: source.key,
+            thumbnailKey: thumb.key,
+          });
+          for (const old of await captionsRepo.listCaptionTracks(tx, id)) {
+            if (old.source === "uploaded" && old.language === "en") {
+              await captionsRepo.deleteCaptionTrack(db, old.id, tx);
+            }
+          }
+          await captionsRepo.addUploadedCaptionTrack(
+            db,
+            { videoId: id, language: "en", label: "English", blobKey: captions.key },
+            tx,
+          );
+        });
+        if (video.visibility === "public") {
+          await new searchModule.PostgresSearchIndex(db).index({
+            id,
+            kind: "video",
+            title: asset.title,
+            description: describe(asset),
+            channelName: (asset.channel ?? DEMO_CHANNEL).name,
+            tags: asset.tags,
+            publishedAt: video.publishedAt ?? new Date(),
+            viewCount: video.viewCount,
+            likeCount: video.likeCount,
+            dislikeCount: video.dislikeCount,
+            durationSeconds: asset.durationSeconds,
+          });
+        }
+        log(`  replaced ${id}  ${asset.title}`);
+      } else {
+        log(`  ${asset.title} already has this version (${id})`);
+      }
+
+      const keep = new Set<string>(files.map((file) => file.key));
+      if (video.previewKey) keep.add(video.previewKey);
+      let cursor: string | undefined;
+      const stale: string[] = [];
+      do {
+        const page = await store.list(blobKeys.videoPrefix(id), cursor === undefined ? {} : { cursor });
+        stale.push(...page.objects.map((object) => object.key).filter((key) => !keep.has(key)));
+        cursor = page.cursor;
+      } while (cursor !== undefined);
+      for (const key of stale) await store.delete(key);
+      if (stale.length > 0) log(`    deleted ${stale.length} old file(s)`);
+    }
+
     /* ---------------------------------------------------------- videos -- */
 
     let added = 0;
     for (const { asset, bytes } of fetched) {
       const id = demoVideoId(asset.key);
-      if ((await videosRepo.getVideo(db, id)) !== null) {
-        log(`  ${asset.title} is already in the library (${id})`);
+      const existing = await videosRepo.getVideo(db, id);
+      if (existing !== null) {
+        if (options.replace) await replaceFiles(asset, bytes, id);
+        else log(`  ${asset.title} is already in the library (${id})`);
         continue;
       }
       const spec = asset.channel ?? DEMO_CHANNEL;
@@ -890,9 +992,11 @@ function parseOptions(argv: readonly string[]): Options {
   let all = false;
   let limit = ASSETS.length;
   let only = "";
+  let replace = false;
   for (const argument of argv) {
     const [name, value] = argument.split("=", 2);
     if (name === "--all") all = true;
+    else if (name === "--replace") replace = true;
     else if (name === "--only") {
       if (!value || !ASSETS.some((asset) => asset.key.startsWith(value))) {
         throw new Error(`--only needs a key prefix that matches an asset (got "${value ?? ""}").`);
@@ -922,7 +1026,10 @@ function parseOptions(argv: readonly string[]): Options {
       throw new Error(`Unknown option ${name}. Run with --help.`);
     }
   }
-  return { all, limit, only };
+  if (replace && only === "") {
+    throw new Error("--replace needs --only=PREFIX, so that it can't touch the whole library.");
+  }
+  return { all, limit, only, replace };
 }
 
 function formatBytes(bytes: number): string {
