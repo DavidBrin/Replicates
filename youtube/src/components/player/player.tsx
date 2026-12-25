@@ -124,6 +124,9 @@ export interface PlayerProps {
   readonly className?: string;
 }
 
+/** iPhone Safari's video-only fullscreen, which the DOM types leave out. */
+type IOSVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
 /**
  * How many rebuffers while pinned before the player offers a way out.
  *
@@ -448,9 +451,32 @@ export function Player({
     const node = containerRef.current;
     if (node === null) return;
     if (document.fullscreenElement === null || document.fullscreenElement === undefined) {
-      // Both calls are guarded: neither exists in jsdom, and `requestFullscreen`
-      // rejects rather than throwing when the gesture is not user-initiated.
-      void node.requestFullscreen?.().catch(() => undefined);
+      const media = videoRef.current as IOSVideo | null;
+      if (typeof node.requestFullscreen !== "function") {
+        // iPhone Safari has no element fullscreen, only the `<video>`'s own
+        // native player. It throws until the video's metadata has loaded.
+        try {
+          media?.webkitEnterFullscreen?.();
+        } catch {
+          // Not ready yet: the viewer can press the button again.
+        }
+        return;
+      }
+      // `requestFullscreen` rejects rather than throwing when the gesture is
+      // not user-initiated.
+      void node
+        .requestFullscreen()
+        .then(() => {
+          // Phones only: turn a wide video sideways. Desktop browsers reject
+          // or omit this, and leaving fullscreen releases it.
+          if (media !== null && media.videoWidth > media.videoHeight) {
+            const orientation = window.screen.orientation as
+              | (ScreenOrientation & { lock?: (to: "landscape") => Promise<void> })
+              | undefined;
+            return orientation?.lock?.("landscape");
+          }
+        })
+        .catch(() => undefined);
     } else {
       void document.exitFullscreen?.().catch(() => undefined);
     }
@@ -463,6 +489,25 @@ export function Player({
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
+
+  // The iPhone's native fullscreen player cannot show our caption layer, so the
+  // browser draws the captions itself for as long as it is open.
+  useEffect(() => {
+    const media = videoRef.current;
+    if (media === null || track === null || !captionsOn) return;
+    const show = (): void => {
+      track.mode = "showing";
+    };
+    const hide = (): void => {
+      track.mode = "hidden";
+    };
+    media.addEventListener("webkitbeginfullscreen", show);
+    media.addEventListener("webkitendfullscreen", hide);
+    return () => {
+      media.removeEventListener("webkitbeginfullscreen", show);
+      media.removeEventListener("webkitendfullscreen", hide);
+    };
+  }, [track, captionsOn]);
 
   const toggleMiniplayer = useCallback(() => {
     const media = videoRef.current as
@@ -735,7 +780,7 @@ export function Player({
       ref={containerRef}
       data-player=""
       data-theatre={theatre ? "" : undefined}
-      className={clsx("relative isolate w-full overflow-hidden bg-black", className)}
+      className={clsx("@container/player relative isolate w-full overflow-hidden bg-black", className)}
       // A 16:9 box, which is what the measured player is (1344×756). The video
       // is `object-contain` inside it so a 4:3 or vertical source letterboxes
       // rather than stretching — `ytd-watch-flexy` carries

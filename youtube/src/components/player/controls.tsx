@@ -266,6 +266,9 @@ export function PlayerControls(props: PlayerControlsProps) {
           </PillButton>
 
           {onNext !== undefined ? (
+            // A narrow (phone) player has no room for every control, and a
+            // button pushed past its edge cannot be tapped.
+            <div className="contents @max-[400px]/player:hidden">
             <PillButton
               circle
               label="Next (SHIFT+n)"
@@ -276,6 +279,7 @@ export function PlayerControls(props: PlayerControlsProps) {
             >
               <NextIcon />
             </PillButton>
+            </div>
           ) : null}
 
           <VolumeControl
@@ -373,6 +377,7 @@ export function PlayerControls(props: PlayerControlsProps) {
             ) : null}
           </div>
 
+          <div className="contents @max-[560px]/player:hidden">
           <ClusterButton
             label="Miniplayer (i)"
             pressed={miniplayer}
@@ -394,6 +399,7 @@ export function PlayerControls(props: PlayerControlsProps) {
           >
             <TheaterGlyph active={theatre} />
           </ClusterButton>
+          </div>
 
           <ClusterButton
             label={fullscreen ? "Exit full screen (f)" : "Full screen (f)"}
@@ -433,7 +439,7 @@ function TimeDisplay({
   return (
     <div
       data-player-time=""
-      className="flex items-center rounded-full"
+      className="flex items-center rounded-full @max-[340px]/player:hidden"
       style={{
         height: "40px",
         padding: "0 12px",
@@ -519,7 +525,8 @@ function VolumeControl({
   return (
     <div
       data-player-volume=""
-      className="flex items-center rounded-full"
+      // Phones have volume buttons.
+      className="flex items-center rounded-full @max-[560px]/player:hidden"
       style={{
         height: "40px",
         background: "var(--yt-player-pill)",
