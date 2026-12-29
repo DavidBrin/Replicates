@@ -4,12 +4,21 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { GET } from "@/app/api/media/[...key]/route";
 import { PUT } from "@/app/api/upload/blob/[...key]/route";
 import { POST } from "@/app/api/upload/target/route";
 import { blobStore, resetBlobStoreForTests } from "@/adapters/blob";
+
+vi.mock("@/adapters/blob/media-mirror-keys.json", () => ({
+  default: [
+    "videos/v1/source.mp4",
+    "videos/v1/captions-uploaded-en.vtt",
+    "videos/private1/source.mp4",
+    "videos/orphan1/source.mp4",
+  ],
+}));
 import { closeDatabaseForTests, database } from "@/adapters/db";
 import {
   createTestChannel,
@@ -1196,5 +1205,64 @@ describe("private media under a public R2 domain", () => {
   it("names the setting to change", async () => {
     useR2WithPublicDomain();
     await expect(media(PRIVATE)).rejects.toThrow(/R2_PUBLIC_BASE_URL/);
+  });
+});
+
+/* ------------------------------------------------------------ the mirror - */
+
+describe("with a static mirror in front of the store (D22)", () => {
+  const MIRROR = "https://mirror.example.com/media";
+
+  /** Paired with the R2 driver, whose store is unreachable, where it must not be asked. */
+  function setMirror(): void {
+    process.env.MEDIA_MIRROR_BASE_URL = MIRROR;
+    resetConfigForTests();
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("redirects a mirrored key without touching the store", async () => {
+    useR2Driver();
+    setMirror();
+    const response = await media(["videos", "v1", "source.mp4"], { range: "bytes=0-1" });
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(`${MIRROR}/videos/v1/source.mp4`);
+    expect(response.headers.get("cache-control")).toContain("public");
+  });
+
+  it("passes captions through, since a <track> may not leave the origin", async () => {
+    useR2Driver();
+    setMirror();
+    const fetched = vi.fn(async () => new Response("WEBVTT\n"));
+    vi.stubGlobal("fetch", fetched);
+    const response = await media(["videos", "v1", "captions-uploaded-en.vtt"]);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/vtt");
+    expect(await response.text()).toBe("WEBVTT\n");
+    expect(fetched).toHaveBeenCalledWith(`${MIRROR}/videos/v1/captions-uploaded-en.vtt`);
+  });
+
+  it("never redirects a private video, even for its owner", async () => {
+    useFilesystemDriver();
+    setMirror();
+    const key = ["videos", "private1", "source.mp4"];
+    expect((await media(key)).status).toBe(404);
+    expect((await media(key, cookie(ownerToken))).status).toBe(200);
+  });
+
+  it("still refuses a mirrored key whose video row is gone", async () => {
+    useR2Driver();
+    setMirror();
+    expect((await media(["videos", "orphan1", "source.mp4"])).status).toBe(404);
+  });
+
+  it("reads a key the mirror does not hold from the store", async () => {
+    useFilesystemDriver();
+    setMirror();
+    expect((await media(["videos", "v1", "master.m3u8"])).status).toBe(200);
+  });
+
+  it("does nothing when no mirror is configured", async () => {
+    expect((await media(["videos", "v1", "source.mp4"])).status).toBe(200);
   });
 });

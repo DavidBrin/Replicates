@@ -49,6 +49,12 @@ const schema = z.object({
    */
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
   BLOB_PUBLIC_BASE_URL: z.string().optional(),
+  /**
+   * A static copy of the published library (D22). When set, `/api/media`
+   * redirects the keys in `media-mirror-keys.json` there and never asks the
+   * blob store for them.
+   */
+  MEDIA_MIRROR_BASE_URL: z.url().optional(),
 
   /* ----------------------------------------------------------------- auth - */
 

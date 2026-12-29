@@ -401,3 +401,25 @@ it for a custom domain.
 Selection is by presence: `BLOB_READ_WRITE_TOKEN` alone selects this adapter,
 `R2_ACCOUNT_ID` still wins when both are set, and `BLOB_DRIVER` overrides
 either. R2 remains the design for a deployment that can pay for one.
+
+### D22 — A static mirror for the published library
+
+On 2026-12-26 Vercel suspended the blob store for passing a Hobby limit, and
+every video and thumbnail on the live site became a 500. On Hobby that lasts 30
+days. D21 says the bytes never pass through a function; that was not true.
+Nothing calls `signedUrl` for a `GET`: every thumbnail, segment and MP4 range
+went through `/api/media`, which read it from the store each time.
+
+The published library does not change between seeds, so it does not need a
+writable store. It is now also a static site, GitHub Pages from
+`DavidBrin/davetube-media`, and with `MEDIA_MIRROR_BASE_URL` set `/api/media`
+answers a key listed in `media-mirror-keys.json` with a redirect there. The
+visibility gate still runs first and a private video is never redirected.
+Captions are passed through, because a `<track>` may not follow a redirect to
+another origin. A key not on the list is read from the store as before.
+
+What it costs: Pages allows 1 GB (681 MB used) and a soft 100 GB of traffic a
+month; a mirrored file is public even if its video is later made private; a key
+on the list that is overwritten in the store keeps serving the mirrored copy;
+and Studio uploads still need the blob store. After adding or replacing a
+published video, rebuild the mirror (`ADDING-VIDEOS.md`).

@@ -17,6 +17,7 @@ import {
   resolveRangeHeader,
 } from "@/lib/http/range";
 import { servableContentType } from "@/adapters/blob/content-types";
+import { mirrorUrl } from "@/adapters/blob/media-mirror";
 import { mediaAccess } from "@/adapters/repositories/media-access";
 import {
   currentViewerId,
@@ -123,6 +124,10 @@ export async function GET(
     : null;
   if (!mayViewMedia(subject, viewer)) return refuse(404, "No such media.");
 
+  // After the gate, and never for a private video: the mirror is public.
+  const mirrored = needsViewerIdentity(subject) ? null : mirrorUrl(key);
+  if (mirrored) return fromMirror(key, mirrored);
+
   const store = await blobStore();
   const rangeHeader = request.headers.get("range");
   const ifRange = request.headers.get("if-range") ?? undefined;
@@ -224,6 +229,40 @@ export async function GET(
     throw error;
   }
 }
+
+/**
+ * Answer for a key the static mirror holds (D22).
+ *
+ * A redirect, so the bytes go from the mirror to the browser and neither this
+ * function nor the blob store is charged for them. Captions are the exception:
+ * a `<track>` on a `<video>` without `crossorigin` is fetched in same-origin
+ * mode, which refuses a cross-origin redirect, so those few kilobytes are
+ * passed through.
+ */
+async function fromMirror(key: string, url: string): Promise<Response> {
+  if (!key.endsWith(".vtt")) {
+    return new Response(null, {
+      status: 307,
+      headers: { Location: url, "Cache-Control": MIRROR_REDIRECT_CACHE },
+    });
+  }
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    await response.body?.cancel();
+    return refuse(502, "The media mirror did not answer.");
+  }
+  return new Response(await response.arrayBuffer(), {
+    headers: {
+      "Content-Type": servableContentType(key, "text/vtt").contentType,
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": cacheControlForKey(key),
+    },
+  });
+}
+
+/** Short enough that moving the mirror reaches everyone within the hour. */
+const MIRROR_REDIRECT_CACHE = "public, max-age=3600, s-maxage=3600";
 
 type Requested =
   | { readonly kind: "whole" }

@@ -133,6 +133,24 @@ The video ids are derived from the keys, so those URLs are fixed before the seed
 runs; David-Internet's About page, its Videos tab, and the Wikipedia replica
 already link to the first, and the Videos tab lists the two portfolio videos.
 
+### Then update the media mirror
+
+The live site serves the published library from GitHub Pages, not from the blob
+store (D22). A new video works without this step, but every view of it then
+counts against the blob store's free limits. After seeding production:
+
+```bash
+git clone https://github.com/DavidBrin/davetube-media /tmp/davetube-media
+node scripts/build-media-mirror.mjs /tmp/davetube-media   # also rewrites media-mirror-keys.json
+git -C /tmp/davetube-media add -A
+git -C /tmp/davetube-media commit -m "Update media"
+git -C /tmp/davetube-media push
+```
+
+Wait for Pages to publish, then commit `src/adapters/blob/media-mirror-keys.json`
+here and deploy. The site must stay under 1 GB and each file under 100 MB; the
+script stops if either is passed, or if a file production refers to is missing.
+
 ### The fields that matter, and why
 
 - **`viewCount`** is what puts you at the top of the grid. It is the only reason
