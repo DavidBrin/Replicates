@@ -71,6 +71,8 @@ export interface VercelBlobStoreOptions {
   readonly client?: VercelBlobClient;
   /** Injected by tests; production uses the global `fetch`. */
   readonly fetch?: typeof fetch;
+  /** How long the store may take to start answering. Shortened by tests. */
+  readonly timeoutMs?: number;
 }
 
 /**
@@ -105,11 +107,13 @@ export class VercelBlobStore implements BlobStore {
   private readonly client: VercelBlobClient;
   private readonly fetchImpl: typeof fetch;
   private readonly baseUrl: string;
+  private readonly timeoutMs: number;
 
   constructor(options: VercelBlobStoreOptions) {
     this.token = options.token;
     this.client = options.client ?? { put, head, del, list, issueSignedToken, presignUrl };
     this.fetchImpl = options.fetch ?? fetch;
+    this.timeoutMs = options.timeoutMs ?? RESPONSE_TIMEOUT_MS;
     this.baseUrl = (
       options.publicBaseUrl ?? publicBaseUrlFromToken(options.token)
     ).replace(/\/+$/, "");
@@ -154,7 +158,10 @@ export class VercelBlobStore implements BlobStore {
 
   async head(key: BlobKey): Promise<BlobMetadata> {
     try {
-      const result = await this.client.head(this.urlFor(key), { token: this.token });
+      const result = await this.client.head(this.urlFor(key), {
+        token: this.token,
+        abortSignal: AbortSignal.timeout(this.timeoutMs),
+      });
       return {
         key,
         size: result.size,
@@ -184,7 +191,7 @@ export class VercelBlobStore implements BlobStore {
     if (range && ifRange && response.status === 206) {
       const etag = response.headers.get("etag");
       if (etag !== null && etag !== ifRange) {
-        await discard(response);
+        discard(response);
         response = await this.fetchObject(key, undefined, undefined);
       }
     }
@@ -239,30 +246,56 @@ export class VercelBlobStore implements BlobStore {
      */
     headers.set("accept-encoding", "identity");
 
-    const response = await this.fetchImpl(this.urlFor(key), { headers });
+    const response = await this.fetchHeaders(key, headers);
 
     if (response.status === 404) {
-      await discard(response);
+      discard(response);
       throw new BlobNotFoundError(key);
     }
     if (response.status === 416) {
       // A 416 states the size in `Content-Range: bytes */N` (§4.1); fall back
       // to a HEAD only if this CDN left it out.
       const stated = /bytes \*\/(\d+)/.exec(response.headers.get("content-range") ?? "");
-      await discard(response);
+      discard(response);
       const size = stated ? Number(stated[1]) : (await this.head(key)).size;
       throw new BlobRangeNotSatisfiableError(key, range ?? { start: 0 }, size);
     }
     if (response.status !== 200 && response.status !== 206) {
-      await discard(response);
+      discard(response);
       throw new Error(`Vercel Blob answered HTTP ${response.status} for ${key}`);
     }
     return response;
   }
 
+  /**
+   * Fetch, giving up if no response has started within the limit.
+   *
+   * The timer covers the wait for headers and is then cleared: the same signal
+   * governs the body, and a viewer on a slow connection may take minutes to
+   * read one.
+   */
+  private async fetchHeaders(key: BlobKey, headers: Headers): Promise<Response> {
+    const abort = new AbortController();
+    const timer = setTimeout(
+      () =>
+        abort.abort(
+          new Error(`Vercel Blob did not answer within ${this.timeoutMs} ms for ${key}`),
+        ),
+      this.timeoutMs,
+    );
+    try {
+      return await this.fetchImpl(this.urlFor(key), { headers, signal: abort.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async delete(key: BlobKey): Promise<void> {
     try {
-      await this.client.del(this.urlFor(key), { token: this.token });
+      await this.client.del(this.urlFor(key), {
+        token: this.token,
+        abortSignal: AbortSignal.timeout(this.timeoutMs),
+      });
     } catch (error) {
       // The SDK already treats a missing blob as deleted; the guard is for a
       // version that stops doing so.
@@ -289,6 +322,7 @@ export class VercelBlobStore implements BlobStore {
         cursor,
         limit: Math.min(MAX_KEYS_PER_CALL, limit - objects.length),
         token: this.token,
+        abortSignal: AbortSignal.timeout(this.timeoutMs),
       });
 
       for (const blob of page.blobs) {
@@ -379,18 +413,26 @@ function clampExpiry(seconds: number): number {
   return Math.min(Math.max(Math.floor(seconds), 1), MAX_EXPIRES_IN);
 }
 
-/** Release a body we are not going to read, so its connection returns to the pool. */
-async function discard(response: Response): Promise<void> {
-  try {
-    await response.body?.cancel();
-  } catch {
+/**
+ * Release a body we are not going to read, so its connection returns to the
+ * pool. Not awaited: the caller already has its answer, and a peer that never
+ * finishes closing must not hold the request open.
+ */
+function discard(response: Response): void {
+  response.body?.cancel().catch(() => {
     // Already consumed or already closed; nothing is held either way.
-  }
+  });
 }
 
 /* -------------------------------------------------------------- constants - */
 
 const ONE_YEAR = 31_536_000;
+/**
+ * While the store was suspended (D22), 82 of 170 failed reads hung until the
+ * platform ended the function at 300 seconds. A healthy one starts well under
+ * a second.
+ */
+const RESPONSE_TIMEOUT_MS = 10_000;
 /** Vercel Blob rejects a `cacheControlMaxAge` below one minute. */
 const MIN_MAX_AGE = 60;
 const MAX_EXPIRES_IN = 604_800;

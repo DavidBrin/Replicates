@@ -247,7 +247,7 @@ async function fromMirror(key: string, url: string): Promise<Response> {
     });
   }
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) {
     await response.body?.cancel();
     return refuse(502, "The media mirror did not answer.");

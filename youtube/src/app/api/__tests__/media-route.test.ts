@@ -1239,7 +1239,10 @@ describe("with a static mirror in front of the store (D22)", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/vtt");
     expect(await response.text()).toBe("WEBVTT\n");
-    expect(fetched).toHaveBeenCalledWith(`${MIRROR}/videos/v1/captions-uploaded-en.vtt`);
+    expect(fetched).toHaveBeenCalledWith(
+      `${MIRROR}/videos/v1/captions-uploaded-en.vtt`,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it("never redirects a private video, even for its owner", async () => {

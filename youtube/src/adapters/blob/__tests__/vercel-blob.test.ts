@@ -318,6 +318,73 @@ describe("get", () => {
   });
 });
 
+describe("a store that does not answer", () => {
+  /** Resolves never, and rejects when aborted: what `fetch` does on a dead peer. */
+  const hang = (signal: AbortSignal | null | undefined) =>
+    new Promise<never>((_, reject) => {
+      signal?.addEventListener("abort", () => reject(signal.reason));
+    });
+
+  it("gives up on a read that never gets a response", async () => {
+    const store = new VercelBlobStore({
+      token: TOKEN,
+      client: makeFake().client,
+      fetch: ((_url: unknown, init?: RequestInit) => hang(init?.signal)) as typeof fetch,
+      timeoutMs: 20,
+    });
+    await expect(store.get("videos/v1/source.mp4")).rejects.toThrow(/did not answer within 20 ms/);
+  }, 1000);
+
+  it("gives up on head, list and delete", async () => {
+    const client = {
+      ...makeFake().client,
+      head: ((_url: string, o: { abortSignal?: AbortSignal }) => hang(o.abortSignal)) as never,
+      list: ((o: { abortSignal?: AbortSignal }) => hang(o.abortSignal)) as never,
+      del: ((_url: string, o: { abortSignal?: AbortSignal }) => hang(o.abortSignal)) as never,
+    } satisfies VercelBlobClient;
+    const store = new VercelBlobStore({ token: TOKEN, client, timeoutMs: 20 });
+    await expect(store.head("videos/v1/source.mp4")).rejects.toThrow();
+    await expect(store.list("videos/v1/")).rejects.toThrow();
+    await expect(store.delete("videos/v1/source.mp4")).rejects.toThrow();
+  }, 1000);
+
+  it("does not cut off a body that is slower than the limit", async () => {
+    const store = new VercelBlobStore({
+      token: TOKEN,
+      client: makeFake().client,
+      fetch: (async (_url: unknown, init?: RequestInit) =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              init?.signal?.addEventListener("abort", () => controller.error(init.signal?.reason));
+              setTimeout(() => {
+                if (init?.signal?.aborted) return;
+                controller.enqueue(bytes("slow"));
+                controller.close();
+              }, 80);
+            },
+          }),
+          { headers: { "content-length": "4" } },
+        )) as typeof fetch,
+      timeoutMs: 20,
+    });
+    const result = await store.get("videos/v1/source.mp4");
+    expect(await readAll(result.body)).toBe("slow");
+  });
+
+  it("reports a refusal without waiting for its body to be released", async () => {
+    const store = new VercelBlobStore({
+      token: TOKEN,
+      client: makeFake().client,
+      fetch: (async () =>
+        new Response(new ReadableStream({ cancel: () => new Promise(() => {}) }), {
+          status: 403,
+        })) as typeof fetch,
+    });
+    await expect(store.get("videos/v1/source.mp4")).rejects.toThrow(/HTTP 403/);
+  }, 1000);
+});
+
 describe("delete", () => {
   it("deletes by public URL and treats a missing blob as deleted", async () => {
     const fake = makeFake();
@@ -366,8 +433,8 @@ describe("list", () => {
     expect(result.objects[0]!).toMatchObject({ contentType: "video/iso.segment", etag: '"a"', size: 10 });
     expect(result.cursor).toBe("c2");
     expect(fake.calls.map((c) => (c.args[0] as { cursor?: string; limit: number }))).toEqual([
-      { prefix: "videos/v1/", cursor: undefined, limit: 3, token: TOKEN },
-      { prefix: "videos/v1/", cursor: "c1", limit: 1, token: TOKEN },
+      { prefix: "videos/v1/", cursor: undefined, limit: 3, token: TOKEN, abortSignal: expect.any(AbortSignal) },
+      { prefix: "videos/v1/", cursor: "c1", limit: 1, token: TOKEN, abortSignal: expect.any(AbortSignal) },
     ]);
   });
 
