@@ -217,11 +217,9 @@ free allowances and what actually binds first, is `SPEC.md` §6.4.
 ## Deploying
 
 The project is its own Vercel project (`risk-david`), live at
-**https://risk-david.vercel.app** and deployed by hand from this directory:
-
-```bash
-npx vercel deploy --prod --yes
-```
+**https://risk-david.vercel.app**. It is connected to this repository with its Root
+Directory set to `Risk`, so every push to `main` deploys it. `npx vercel deploy` from
+inside this directory no longer works, because Vercel would look for `Risk/Risk`.
 
 `DATABASE_URL` comes from the Neon integration attached to the project. `vercel.json`
 sets the build command to `pnpm run db:push && pnpm run build`, so the schema is

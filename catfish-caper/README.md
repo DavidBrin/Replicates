@@ -246,17 +246,12 @@ a situation without playing to it.
 ## Deploying
 
 The project is its own Vercel project, `catfish-caper-david`, on the free Hobby
-tier, deployed by hand from this directory. The first time, link the folder
-(it writes the gitignored `.vercel/project.json`); after that one command
-deploys:
+tier. It is connected to this repository with its Root Directory set to
+`catfish-caper`, so every push to `main` deploys it. `npx vercel deploy` from
+inside this directory no longer works, because Vercel would look for
+`catfish-caper/catfish-caper`.
 
-```bash
-npx vercel link               # once: create or pick catfish-caper-david
-npx vercel deploy --prod --yes
-```
-
-Run both from `catfish-caper/`, never from the repository root, which is linked
-elsewhere. There is no `vercel.json`, no environment variable and no database:
+There is no `vercel.json`, no environment variable and no database:
 Vercel detects Next.js and pnpm from the lockfile, and every route is static.
 The live URL goes at the top of this file once the first deploy has run.
 
