@@ -57,7 +57,7 @@ export const tumblemoon: ArticleModule = {
           { label: "Platform", value: "Web browser (keyboard, mouse, touch and gamepad)" },
           {
             label: "Website",
-            value: project.liveUrl ? <ExternalLink href={project.liveUrl}>{project.liveUrl}</ExternalLink> : "not deployed",
+            value: <ExternalLink href={project.liveUrl}>{project.liveUrl ?? "not deployed"}</ExternalLink>,
           },
         ]}
       />
@@ -83,16 +83,18 @@ export const tumblemoon: ArticleModule = {
           <i>thud</i>, which ends the streak and can cost half the speed. Three
           smooth landings in a row make the pangolin <i>moonstruck</i> for
           seven seconds, renewed by each further one: the picture turns to its
-          negative and points count double. Strings of fireflies, dew in the
-          valleys and a line of clouds high above give extra points or a
-          push.<Ref n={2} />
+          negative and points count double. Strings of fireflies give extra
+          points and dew in the valleys gives a push.<Ref n={2} />
         </P>
         <P>
-          Dawn follows from the left as a cut sunburst. It gains speed every
-          second and never levels off, so no run can outlast it. When it
-          catches up, the pangolin yawns, lies down and sleeps, and the run is
-          over. In simulation the median run lasts 15 seconds for a player who
-          never presses, 32 for a casual one, 71 for a good one and 108 for a
+          Dawn follows from the left as a cut sunburst, and it gains speed as
+          the run goes on. So does everything else: after a few seconds the
+          whole world, music included, begins to quicken, up to 1.6 times its
+          first pace. Rising above the clouds pushes dawn back and takes away
+          some of the speed it had gained, so height keeps a run alive. Dawn
+          never ends a run in mid-air. When it reaches the pangolin on the
+          ground, the pangolin yawns, lies down and sleeps. In simulation the median run lasts 15 seconds for a player who
+          never presses, 31 for a casual one, 72 for a good one and 129 for a
           perfect one.<Ref n={2} />
         </P>
       </Section>
@@ -186,9 +188,11 @@ export const tumblemoon: ArticleModule = {
           A day later the first person to play it reported that most people
           would keep rolling forever and that the water had no plan. Until then
           dawn levelled off below what a good player averages, and falling in
-          cost only a slow swim. The current rules for dawn and water date from
+          cost only a slow swim. The current rules for water date from
           that change, which cut the median run of a good simulated player from
-          157 seconds to 71. Its sound had not been checked by ear, and it had
+          157 seconds to 71. The same player then asked for more tempo and for
+          height to push the sun back, which brought the quickening world and
+          the clouds&apos; effect on dawn. Its sound had not been checked by ear, and it had
           not been played on a physical phone, at the time of writing.<Ref n={2} />
         </P>
       </Section>
@@ -215,7 +219,7 @@ export const tumblemoon: ArticleModule = {
             </span>,
             <span key="2">
               <code>tumblemoon/SPEC.md</code> and{" "}
-              <code>tumblemoon/DECISIONS.md</code>, D4, D5 and D12.
+              <code>tumblemoon/DECISIONS.md</code>, D4, D5, D12 and D13.
             </span>,
           ]}
         />

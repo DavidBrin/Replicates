@@ -89,9 +89,8 @@ export const davidsInternet: ArticleModule = {
           and <code>research/</code> directory. The search engine was the
           first live deployment, in September 2026. Linear, Notion, YouTube,
           David-Smash, Fake Phone, Bet, FL Studio, Dollar Pixels, Island Empire
-          and Risk are live. Art Wall, Leaders, Catfish Caper, Softserve and
-          World Models Lab are separate live projects, not replicas. Tumblemoon, an
-          original game, is finished but not hosted yet. The interactive demos already run on
+          and Risk are live. Art Wall, Leaders, Catfish Caper, Softserve,
+          World Models Lab and Tumblemoon are separate live projects, not replicas. The interactive demos already run on
           the search site, so their Website links are live.
         </P>
       </Section>
