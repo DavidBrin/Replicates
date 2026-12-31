@@ -90,7 +90,8 @@ export const davidsInternet: ArticleModule = {
           first live deployment, in September 2026. Linear, Notion, YouTube,
           David-Smash, Fake Phone, Bet, FL Studio, Dollar Pixels, Island Empire
           and Risk are live. Art Wall, Leaders, Catfish Caper, Softserve and
-          World Models Lab are separate live projects, not replicas. The interactive demos already run on
+          World Models Lab are separate live projects, not replicas. Tumblemoon, an
+          original game, is finished but not hosted yet. The interactive demos already run on
           the search site, so their Website links are live.
         </P>
       </Section>
@@ -100,7 +101,7 @@ export const davidsInternet: ArticleModule = {
           Live projects make up that half of the portfolio: an issue tracker,
           a workspace tool, a video platform, a fighting game, a personal-safety
           app, a prediction market, a pixel-grid homepage, a browser DAW, two
-          turn-based strategy games, a board game, a maze game, an AI program
+          turn-based strategy games, a board game, a maze game, a one-button hill game, an AI program
           builder, an online course, and a public drawing wall.
         </P>
         <WikiTable>

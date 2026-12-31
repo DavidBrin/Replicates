@@ -39,6 +39,7 @@ export const KNOWN_TITLES = [
   "Leaders (game)",
   "Catfish Caper (game)",
   "Softserve",
+  "Tumblemoon",
 ] as const;
 
 export const PROJECT_LINKS: Array<{ linkText: string; title: string }> = [

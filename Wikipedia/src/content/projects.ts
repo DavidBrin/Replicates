@@ -315,6 +315,27 @@ export const projects: ProjectInfo[] = [
     screenshots: ["David-Internet/public/content/world-models-lab/screenshots/lesson-weather.png"],
   },
   {
+    name: "Tumblemoon",
+    slug: "Tumblemoon",
+    tagline: "an original one-button game: a pangolin rolls home ahead of dawn",
+    // An original game, not a replica: this names the genre it belongs to.
+    replicaOf: { name: "momentum-hill games (an original game, not a replica)", url: "https://en.wikipedia.org/wiki/Tiny_Wings" },
+    folder: "tumblemoon",
+    stack: ["TypeScript", "Vite", "canvas renderer with code-drawn linocut art", "deterministic 120 Hz engine", "synthesised Web Audio", "no server"],
+    testStats: "185 unit and property tests, 46 browser runs",
+    builtWith: "Three research lanes, two spec reviews, five parallel build slices, two Claude code reviews and codex",
+    liveUrl: null,
+    screenshots: [
+      "tumblemoon/docs/screenshots/title.png",
+      "tumblemoon/docs/screenshots/signpost.png",
+      "tumblemoon/docs/screenshots/leap.png",
+      "tumblemoon/docs/screenshots/water.png",
+      "tumblemoon/docs/screenshots/moonstruck.png",
+      "tumblemoon/docs/screenshots/dawn.png",
+      "tumblemoon/docs/screenshots/result.png",
+    ],
+  },
+  {
     name: "Verilog",
     slug: "Verilog",
     tagline: "an 8-state Viterbi decoder you can watch think",

@@ -291,6 +291,14 @@ export const worldModelsLabMeta: ArticleMeta = {
   lastEdited: "23 December 2026",
 };
 
+export const tumblemoonMeta: ArticleMeta = {
+  slug: projectSlug("Tumblemoon"),
+  title: "Tumblemoon",
+  shortDescription: "An original one-button game in which a pangolin rolls home over moonlit hills ahead of dawn",
+  categories: ["Browser games", "Endless runner games", "2026 video games"],
+  lastEdited: "31 December 2026",
+};
+
 /** Every registered article's metadata, in registry order. */
 export const articleMetas: ArticleMeta[] = [
   davidsInternetMeta,
@@ -327,4 +335,5 @@ export const articleMetas: ArticleMeta[] = [
   catfishCaperMeta,
   softserveMeta,
   worldModelsLabMeta,
+  tumblemoonMeta,
 ];
