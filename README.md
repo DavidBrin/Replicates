@@ -7,11 +7,43 @@ and research notes.
 
 ---
 
+## [Tumblemoon](tumblemoon) — an original one-button game, printed in linocut
+
+> **one pangolin, one button, and dawn on its heels**
+
+The second original game in the repository. The request was "a game of your choice, no
+direction". Hold to curl into a ball and race down a moonlit hill; let go to uncurl and
+float off the crest. Every land ends in a ramp over water: carry your speed across or go
+under. The sun is coming up behind, and when it catches up the pangolin lies down and sleeps. It belongs to the momentum-hill genre of *Wavespark* and *Tiny
+Wings* and shares only the mechanic with them.
+
+| Title | Between two prints | Dawn |
+|---|---|---|
+| <img src="tumblemoon/docs/screenshots/title.png" width="240" alt="Title: a hand-cut logo whose two Os are a crescent and a full moon, over green hills with a pangolin rolling"> | <img src="tumblemoon/docs/screenshots/leap.png" width="240" alt="A leap over water, with the blue print of one land beside the plum print of the next"> | <img src="tumblemoon/docs/screenshots/dawn.png" width="240" alt="A cut sunburst in pink and persimmon catching up over ochre hills"> |
+
+**Everything is flat ink and one shape.** There are no gradients, blurs or image files:
+tone comes only from tapered gouge marks, each land is a print in its own inks, and the
+next print slides in beside the last as you leap to it. The moon shows tonight's real
+phase, with a pangolin asleep in it.
+
+**The feel was simulated before it was drawn.** Eight kinds of player over forty seeds set
+the tuning: never pressing lasts 15 s, a casual player 32 s, a perfect bot 108 s. A test
+checks that every leap can be cleared, however slowly you reach the slide. The same
+deterministic engine makes the daily ghost a short list of button changes.
+
+Vite and TypeScript, no framework · canvas world, HTML menus · synthesised kalimba ·
+one self-contained HTML file · **185 unit and property tests** · 46 browser runs.
+
+**[Read the README →](tumblemoon/README.md)** ·
+[Spec](tumblemoon/SPEC.md) · [Decisions](tumblemoon/DECISIONS.md) · [Research](tumblemoon/research)
+
+---
+
 ## [Catfish Caper](catfish-caper) — an original ocean maze-chase, not a rebuild
 
 > **one mercat, four sharks, and not one asset file**
 
-The one original game in a repository of rebuilds. The request was "Pac-Man but
+The first original game in a repository of rebuilds. The request was "Pac-Man but
 ocean themed: sharks chase a cat with a fish tail, in a retro cartoon style like
 old Pokémon", so it keeps the maze-chase genre's mechanics and invents the rest:
 Tidbit, an orange tabby with a teal fish tail, swims four hand-made mazes eating

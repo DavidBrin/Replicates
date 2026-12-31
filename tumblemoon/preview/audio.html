@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumblemoon sound bench</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 40rem; }
+  button { margin: 0 .3rem .4rem 0; padding: .4rem .7rem; }
+  label { display: block; margin: .3rem 0; }
+  input[type=range] { width: 16rem; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>Sound bench</h1>
+<p>Press any button first: the browser starts audio only after a gesture.</p>
+<h2>Events</h2><div id="events"></div>
+<h2>Interface</h2><div id="ui"></div>
+<h2>State</h2><div id="state"></div>
+<script type="module" src="./audio.ts"></script>
+</body>
+</html>

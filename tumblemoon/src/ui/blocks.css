@@ -1,0 +1,58 @@
+/* Printed blocks: a face, and a second ink a little out of register behind it. */
+.block {
+  --face: var(--paper); --ink: var(--key); --second: var(--teal); --dx: 4px; --dy: 5px; --cut: var(--cut-a); --cut-back: var(--cut-b);
+  position: relative; z-index: 0; display: inline-flex; min-width: 44px; min-height: 44px; margin: 0; padding: 0;
+  border: 0; background: none; color: var(--ink); font: 400 23px/1.05 var(--letter); text-align: left; cursor: pointer;
+  pointer-events: auto; touch-action: manipulation; -webkit-appearance: none; appearance: none;
+}
+.block::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--second); clip-path: var(--cut-back); transform: translate(var(--dx), var(--dy)); }
+.block > .face {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px 12px; box-sizing: border-box; min-height: inherit; padding: 8px 18px;
+  background: var(--face); color: var(--ink); clip-path: var(--cut); transition: transform 90ms ease-out;
+}
+.block:nth-of-type(2n) { --cut: var(--cut-b); --cut-back: var(--cut-c); }
+.block:nth-of-type(3n) { --cut: var(--cut-c); --cut-back: var(--cut-a); }
+@media (hover: hover) { .block:hover > .face { transform: translate(-1px, -2px); } }
+/* The press closes the gap: both inks land in register. */
+.block:active > .face, .block:hover:active > .face { transform: translate(var(--dx), var(--dy)); transition-duration: 30ms; }
+
+/* A light ring inside a dark one shows on every ink in the game. */
+.block:focus { outline: none; }
+.block:focus-visible { outline: 3px solid var(--paper); outline-offset: 5px; box-shadow: 0 0 0 5px var(--key); z-index: 1; }
+
+.block .word { font: 400 25px/1 var(--letter); }
+.block .note { font: 500 16px/1.15 var(--text); text-wrap: balance; }
+.block .note b { display: block; font-weight: 700; }
+
+.block-roll { --face: var(--persimmon); --second: var(--honey); --dx: 5px; --dy: 6px; font-size: 25px; }
+.block-roll .word { font-weight: 900; font-size: 38px; }
+.block-quiet { --face: var(--key); --ink: var(--paper); --second: var(--night-cut); --dx: 3px; --dy: 4px; font-size: 20px; }
+.block-quiet > .face { padding: 8px 14px; }
+.block-icon { width: 48px; height: 48px; }
+.block-icon > .face { padding: 0; }
+.block-icon svg { width: 27px; height: 27px; fill: currentColor; }
+
+/* Slips: scraps of printed paper laid on top. */
+.slip {
+  --second: var(--teal);
+  position: relative; z-index: 0; display: flex; align-items: center; gap: 10px; width: fit-content; box-sizing: border-box; padding: 8px 16px;
+  color: var(--key); font: 400 21px/1.1 var(--letter); text-wrap: balance;
+}
+.slip::before, .slip::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); clip-path: var(--cut-c); }
+.slip::before { background: var(--second); clip-path: var(--cut-a); transform: translate(4px, 5px); }
+.slip > svg { flex: none; width: 24px; height: 24px; fill: currentColor; }
+.slip-goal::after, .over-earned .slip::after, .slip.is-new::after { background: var(--honey); }
+.slip-goal, .over-earned .slip, .slip.is-new { --second: var(--persimmon-deep); }
+
+/* Sheets: one big block per panel. */
+.sheet { position: relative; z-index: 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-height: 100%; min-height: 0; color: var(--paper); }
+.sheet-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sheet-second { fill: var(--sheet-second); transform: translate(8px, 9px); }
+.sheet-block { fill: var(--sheet); }
+.sheet-cuts { fill: var(--sheet-cut); }
+.sheet-name { font: 900 44px/1 var(--letter); }
+.sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 26px 32px 14px; }
+.sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin-bottom: 30px; padding: 6px 32px 10px; scrollbar-width: thin; scrollbar-color: var(--paper) transparent; }
+.sheet-art + .sheet-body { margin-top: 18px; padding-top: 14px; }
+.sheet-more { position: absolute; left: 50%; bottom: 11px; width: 120px; height: 14px; margin-left: -60px; fill: var(--paper); pointer-events: none; }
+.sheet-foot { flex: none; padding: 14px 32px 36px; }
