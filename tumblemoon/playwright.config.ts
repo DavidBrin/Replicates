@@ -7,7 +7,9 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+    // Held upright the stage lies on its side; turned, it stands straight.
     { name: "phone", use: { ...devices["Pixel 7"] } },
+    { name: "phone-turned", use: { ...devices["Pixel 7 landscape"] } },
   ],
   // A build of its own, so the debug handle can never end up in dist/.
   webServer: {

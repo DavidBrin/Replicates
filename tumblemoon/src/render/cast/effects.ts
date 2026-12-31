@@ -3,6 +3,7 @@ import type { GameEvent, RunState } from "../../engine/types.ts";
 import { createRng } from "../../engine/prng.ts";
 import { gouge } from "../carve.ts";
 import type { Inks } from "../inks.ts";
+import { bodyBox, stack, type Box, type Item, type Side } from "../keepout.ts";
 import type { Painting } from "../types.ts";
 import { letter, roughWidth } from "./lettering.ts";
 import { createParticles, DROP, DUST, LINE, NICK, SHAVING, type ParticleInk } from "./particles.ts";
@@ -21,7 +22,8 @@ export interface Effects {
   update(p: Painting): void;
   /** Under the pangolin: its trail, and the coach's marks on the slopes ahead. */
   drawUnder(p: Painting, inks: Inks): void;
-  drawOver(p: Painting, inks: Inks): void;
+  /** `reach` is how far the pangolin's pose stretches; words keep out of it. */
+  drawOver(p: Painting, inks: Inks, reach: Box): void;
 }
 
 export function createEffects(): Effects {
@@ -32,6 +34,7 @@ export function createEffects(): Effects {
   let trailHead = 0, trailCount = 0, trailFade = 0, streakFor = 0;
   let calm = false, toRoll = 0, toRush = 0;
   let hint: Painting["view"]["hint"] = null, hintAge = 1;
+  let wordSide: Side = "above", sideAge = 1;
 
   /** Always thrown back and up: nothing may land on the ground the player is reading. */
   function shavings(count: number, x: number, y: number, run: RunState, power: number): void {
@@ -158,33 +161,34 @@ export function createEffects(): Effects {
     }
   }
 
-  function drawWords(p: Painting, ctx: CanvasRenderingContext2D, inks: Inks): void {
+  /** The coach's word and the score words, printed where they cannot cover the pangolin. */
+  function drawWords(p: Painting, ctx: CanvasRenderingContext2D, inks: Inks, reach: Box): void {
     const sx = (p.bodyX - p.camera.x) * p.camera.zoom + p.width / 2, sy = (p.bodyY - p.camera.y) * p.camera.zoom + p.height / 2;
-    const small = p.width < 640 ? 0.78 : 1;
-    let base = sy - 104;
+    const small = Math.min(p.width, p.height) < 640 ? 0.78 : 1, lines = [...words].sort((a, b) => a.slot - b.slot);
+    // The coach's word keeps its place at the head of the stack; the rest close up behind it.
+    const items: Item[] = [];
+    const text = hint === "hold" ? "Hold" : "Let go", hintPx = 50 * small;
+    // Room for each word at its largest, when it has just been stamped.
+    if (hint) items.push({ half: roughWidth(text, hintPx) * 0.62, tall: hintPx * 1.35 });
+    for (const w of lines) items.push({ half: roughWidth(w.text, w.px * small) * 0.56, tall: w.px * small * 1.3 });
+    const { side, at } = stack(items, bodyBox(reach, sx, sy, p.camera.zoom), sx, p.height, wordSide);
+    // Changing sides is a fresh stamp, not a slide across the pangolin.
+    if (side !== wordSide) { wordSide = side; sideAge = 0; }
+    const stamp = calm ? 1 : Math.min(1, 0.4 + sideAge / 0.1);
     if (hint) {
-      const text = hint === "hold" ? "Hold" : "Let go", px = 50 * small, half = roughWidth(text, px) / 2;
-      // Above and behind. Too near the top edge, it steps back beside the tail instead.
-      const high = base < 64, x = Math.max(half + 10, high ? sx - 96 - half : sx - 34 * small - half * 0.4), y = Math.max(64, base);
-      const pop = calm ? 1 : 1 + 0.32 * Math.max(0, 1 - hintAge / 0.13) ** 2;
-      letter(ctx, text, x, y, px, inks, hint === "hold", pop, pop, -0.05);
-      base = y - 50 * small;
+      const pop = stamp * (calm ? 1 : 1 + 0.32 * Math.max(0, 1 - hintAge / 0.13) ** 2);
+      letter(ctx, text, at[0]!.x, at[0]!.y, hintPx, inks, hint === "hold", pop, pop, -0.05);
     }
-    for (const w of words) {
-      const t = w.age, end = Math.min(1, (w.life - t) / 0.12), px = w.px * small;
-      const pop = calm ? 1 : t < 0.09 ? 0.55 + 6.7 * t : 1 + 0.15 * Math.max(0, 1 - (t - 0.09) / 0.12);
-      const half = roughWidth(w.text, px) / 2;
-      const y = Math.max(40 + w.slot * 40, base - w.slot * 46 * small - (calm ? 0 : 16 * out3(Math.min(1, t / w.life))));
-      const right = sx + 20 - 46 * (t / w.life);
-      // High flights bring the words up beside the score label; they go next to it, not under it.
-      const clear = p.view.scene === "play" && y < 135 ? 225 : 10;
-      letter(ctx, w.text, Math.max(half + clear, right - half), y, px, inks, w.loud, pop, pop * Math.max(0, end), -0.045);
-    }
+    lines.forEach((w, i) => {
+      const t = w.age, end = Math.min(1, (w.life - t) / 0.12), { x, y } = at[i + (hint ? 1 : 0)]!;
+      const pop = stamp * (calm ? 1 : t < 0.09 ? 0.55 + 6.7 * t : 1 + 0.15 * Math.max(0, 1 - (t - 0.09) / 0.12));
+      letter(ctx, w.text, x, y, w.px * small, inks, w.loud, pop, pop * Math.max(0, end), -0.045);
+    });
   }
 
   return {
     get particles() { return particles.live; },
-    reset() { particles.clear(); words.length = 0; marks.length = 0; trailCount = 0; streakFor = 0; toRoll = 0; toRush = 0; hint = null; hintAge = 1; },
+    reset() { particles.clear(); words.length = 0; marks.length = 0; trailCount = 0; streakFor = 0; toRoll = 0; toRush = 0; hint = null; hintAge = 1; wordSide = "above"; sideAge = 1; },
     notify(events, run) { for (const e of events) on(e, run); },
     update(p) {
       const { view, bodyX, bodyY } = p, { run, dt } = view;
@@ -193,6 +197,7 @@ export function createEffects(): Effects {
       for (let i = words.length - 1; i >= 0; i--) { const w = words[i]!; w.age += dt; if (w.age >= w.life) words.splice(i, 1); }
       for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]!; m.age += dt; if (m.age >= m.life) marks.splice(i, 1); }
       if (view.hint !== hint) { hint = view.hint; hintAge = 0; } else hintAge += dt;
+      sideAge += dt;
       if (dt <= 0) return;
 
       const speed = Math.hypot(run.vx, run.vy);
@@ -224,11 +229,11 @@ export function createEffects(): Effects {
       trail(p, ctx, inks);
       for (const m of marks) if (m.kind === "swish") drawMark(p, ctx, inks, m);
     },
-    drawOver(p, inks) {
+    drawOver(p, inks, reach) {
       const { ctx } = p;
       for (const m of marks) if (m.kind !== "swish") drawMark(p, ctx, inks, m);
       particles.draw(ctx, inks, p.camera.zoom);
-      if (hint || words.length > 0) { p.toScreen(); drawWords(p, ctx, inks); p.toWorld(); }
+      if (hint || words.length > 0) { p.toScreen(); drawWords(p, ctx, inks, reach); p.toWorld(); }
     },
   };
 }

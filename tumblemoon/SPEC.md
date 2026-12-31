@@ -91,7 +91,9 @@ Linocut. Rules, all binding:
     10 px long on screen is left out, not shrunk. One gouge direction per layer. Salt on
     at most 0.5% of pixels. Misregistration at most 2 px, never on pangolin or pickups.
     Test: at quarter size in grey, the hill edge and the pangolin are seen first.
-12. The HUD sits on one paper label with key lettering, so dawn cannot wash it out.
+12. The HUD sits on one paper label with key lettering, so dawn cannot wash it out. No word,
+    label, notice or panel covers the pangolin in play, paused or asleep (D14).
+13. On a phone the stage is always wide. Held upright, it lies on its side (D14).
 
 Type: Londrina Solid for lettering and numerals, Alegreya Sans for reading text.
 Sentence case. No emoji. No tracked capitals.
@@ -111,7 +113,7 @@ Music halves its density as dawn nears; sleep ends on a slow falling phrase.
 src/engine    pure: terrain, step, tuning, autopilot      (done)
 src/progress  pure: goals, multiplier, ink unlocks, records
 src/storage   localStorage behind try/catch
-src/render    inks, carve, camera, compose; world/ and cast/ draw
+src/render    inks, carve, camera, keepout, compose; world/ and cast/ draw
 src/audio     kalimba, noise beds, sequencer
 src/ui        HTML screens and HUD, the logo, styles
 src/input     one button from keyboard, pointer and gamepad
@@ -145,7 +147,7 @@ Slices work in the same tree on disjoint folders. Nothing is committed until Dav
 
 Unit: rules, determinism, layering, terrain continuity, goals, storage failure, audio
 graph on a fake context, UI behaviour in jsdom. End to end (Playwright on the build,
-desktop and phone): every control in section 2, a full run to sleep, a run ended by water, pause on blur,
+desktop, phone upright and phone turned): every control in section 2, a full run to sleep, a run ended by water, pause on blur,
 persistence, the ghost, no console errors.
 
 `README.md` and `docs/screenshots/` are written last, from the finished game.

@@ -4,11 +4,15 @@ import { createRng } from "../../engine/prng.ts";
 import { createRun, step } from "../../engine/step.ts";
 import type { GameEvent, RunState } from "../../engine/types.ts";
 import { LANDS, negative, PELTS } from "../inks.ts";
+import { createCameraRig } from "../camera.ts";
+import { bodyBox, labelCorner } from "../keepout.ts";
 import type { Painting } from "../types.ts";
 import { restingFigure } from "./figure.ts";
 import { createCast, drawPeltSwatch } from "./index.ts";
+import { createPangolin } from "./pangolin.ts";
 import { createParticles, PARTICLE_CAP, SHAVING } from "./particles.ts";
 import { bendSpine, createSpine, SAMPLES } from "./spine.ts";
+import { createTape } from "./tape.ts";
 
 class FakePath { moveTo() {} lineTo() {} quadraticCurveTo() {} bezierCurveTo() {} closePath() {} }
 Object.assign(globalThis, { Path2D: FakePath });
@@ -75,7 +79,7 @@ describe("the cast", () => {
       for (let i = 0; i < 2; i++) { step(run, autopilot(run), out); step(ghost, false, []); }
       cast.notify(out, run); out.length = 0;
       const rec = recorder(), p = painting(run, ghost, rec.ctx, { reducedMotion: frame > 1200, hint: frame % 90 < 45 ? "hold" : null });
-      cast.update(p);
+      cast.pose(p.view, p.bodyX, p.view.ghost?.x ?? 0); cast.update(p);
       if (frame % 10) continue;
       const paint = () => { const from = rec.log.length, k = negative(LANDS[0]!); cast.drawPickups(p, k); cast.drawGhost(p, ghost, k); cast.drawPangolin(p, k, PELTS[1]!); cast.drawEffects(p, k); return rec.log.slice(from); };
       const once = paint(), twice = paint();
@@ -91,12 +95,48 @@ describe("the cast", () => {
     for (const dt of [0, 1, 1 / 60, 0.1, 0]) for (let i = 0; i < 40; i++) {
       step(run, false, []);
       const rec = recorder(), p = painting(run, null, rec.ctx, { dt, hint: null });
-      cast.update(p); cast.drawPangolin(p, LANDS[1]!, PELTS[0]!); cast.drawEffects(p, LANDS[1]!); expect(rec.bad()).toBeUndefined();
+      cast.pose(p.view, p.bodyX, p.view.ghost?.x ?? 0); cast.update(p); cast.drawPangolin(p, LANDS[1]!, PELTS[0]!); cast.drawEffects(p, LANDS[1]!); expect(rec.bad()).toBeUndefined();
     }
+  });
+  it("never prints a word on the pangolin or under the score, on any screen", () => {
+    let words = 0; const sides = new Set<string>();
+    for (const [width, height] of [[568, 300], [664, 390], [844, 340], [1280, 800], [700, 900]] as const) for (const seed of [3, 8]) {
+      const run = createRun({ mode: "roll", seed }), cast = createCast(), rig = createCameraRig(), out: GameEvent[] = [];
+      rig.reset(run, width, height, "play");
+      for (let frame = 0; frame < 2400 && run.phase === "rolling"; frame++) {
+        for (let i = 0; i < 4; i++) step(run, autopilot(run), out);
+        const rec = recorder(), hint = frame % 240 < 120 ? (run.holding ? "hold" : "release") : null;
+        cast.pose(painting(run, null, rec.ctx, { hint, dt: 1 / 30 }).view, run.x, 0);
+        rig.update(run, run.x, run.y, width, height, 1 / 30, false, "play", -cast.reach.top);
+        const p = { ...painting(run, null, rec.ctx, { hint, dt: 1 / 30 }), width, height, camera: rig.camera };
+        cast.notify(out, run); out.length = 0; cast.update(p);
+        const from = rec.log.length; cast.drawEffects(p, LANDS[0]!);
+        const { x, y, zoom } = rig.camera, body = bodyBox(cast.reach, (run.x - x) * zoom + width / 2, (run.y - y) * zoom + height / 2, zoom), corner = labelCorner(height);
+        expect(body.top).toBeGreaterThanOrEqual(corner.bottom);
+        rec.log.slice(from).forEach((line, i, log) => {
+          if (!line.startsWith("fillText")) return;
+          const text = line.slice(9, -5), start = log.slice(0, i).lastIndexOf("save()");
+          const [wx, wy] = log[start + 1]!.slice(10, -1).split(",").map(Number) as [number, number];
+          const pop = Number(log[start + 3]!.slice(6).split(",")[0]), px = Number(/900 ([\d.]+)px/.exec(log.slice(start).find((l) => l.startsWith("font="))!)![1]);
+          // Measured in the browser: no word is wider than 0.45 of its size a letter, plus the outlines.
+          const half = ((text.length * 0.45 + 0.36) * px * pop) / 2, tall = px * 0.55 * pop;
+          const beside = wx - half >= body.right || wx + half <= body.left || wy + tall <= body.top || wy - tall >= body.bottom;
+          if (!beside) throw new Error(`${width}x${height} "${text}" at ${wx},${wy} is on the pangolin ${JSON.stringify(body)}`);
+          expect(wx - half >= corner.right || wy - tall >= corner.bottom - 2).toBe(true);
+          words++; sides.add(wx > body.right ? "ahead" : "above");
+        });
+      }
+    }
+    expect(words).toBeGreaterThan(1000); expect([...sides].sort()).toEqual(["above", "ahead"]);
+  });
+  it("measures the pose it draws: longer stretched out than rolled up", () => {
+    const tape = createTape(), artist = createPangolin();
+    const wide = (curl: number) => { artist.silhouette(tape.ctx, { ...restingFigure(), curl }, () => undefined); const b = tape.take(); return b.right - b.left; };
+    expect(wide(1)).toBeGreaterThan(38); expect(wide(1)).toBeLessThan(56); expect(wide(0)).toBeGreaterThan(110); expect(wide(0)).toBeLessThan(190);
   });
   it("gives no points in a stroll", () => {
     const run = createRun({ mode: "stroll", seed: 7 }), cast = createCast(), rec = recorder(), p = painting(run, null, rec.ctx, { hint: null });
-    cast.notify([{ type: "leap", points: 100 }], run); cast.update(p); cast.drawEffects(p, LANDS[0]!);
+    cast.notify([{ type: "leap", points: 100 }], run); cast.pose(p.view, p.bodyX, p.view.ghost?.x ?? 0); cast.update(p); cast.drawEffects(p, LANDS[0]!);
     const text = rec.log.filter((l) => l.startsWith("fillText"));
     expect(text.length).toBe(1); expect(text[0]).toContain("Leap"); expect(text[0]).not.toContain("+");
   });

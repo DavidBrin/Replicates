@@ -29,10 +29,10 @@ function scene(landIndex: number, w: number, h: number, dpr: number, cssWidth = 
     run.x = run.prevX = x; run.y = run.prevY = run.terrain.height(x) - high; run.vx = speed; run.vy = 0; run.landIndex = run.terrain.landAt(x).index;
   };
   put(at === "ramp" ? land.lipX - 60 : at === "water" ? land.waterX0 + 260 : land.x0 + Number(at) + (landIndex === 0 ? 4000 : 0));
-  rig.reset(run, w, h, false);
+  rig.reset(run, w, h, "over");
   const times = { back: 0, ground: 0, grain: 0 };
   const draw = (time: number, dt: number) => {
-    if (dt > 0) rig.update(run, run.x, run.y, w, h, dt, false, false);
+    if (dt > 0) rig.update(run, run.x, run.y, w, h, dt, false, "over", 50);
     const { camera } = rig; const halfW = w / 2 / camera.zoom, halfH = h / 2 / camera.zoom;
     const view: FrameView = { run, ghost: null, alpha: 1, time, dt, scene: "play", pelt: "persimmon", moonPhase: num("phase", 0.66), reducedMotion: q.has("calm"), hint: null };
     const p: Painting = {

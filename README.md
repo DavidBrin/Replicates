@@ -33,7 +33,7 @@ checks that every leap can be cleared, however slowly you reach the slide. The s
 deterministic engine makes the daily ghost a short list of button changes.
 
 Vite and TypeScript, no framework · canvas world, HTML menus · synthesised kalimba ·
-one self-contained HTML file · **190 unit and property tests** · 46 browser runs.
+one self-contained HTML file · **192 unit and property tests** · 74 browser runs.
 
 **[Play it live →](https://tumblemoon-david.vercel.app)** · **[Read the README →](tumblemoon/README.md)** ·
 [Spec](tumblemoon/SPEC.md) · [Decisions](tumblemoon/DECISIONS.md) · [Research](tumblemoon/research)

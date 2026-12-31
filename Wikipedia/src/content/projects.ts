@@ -322,7 +322,7 @@ export const projects: ProjectInfo[] = [
     replicaOf: { name: "momentum-hill games (an original game, not a replica)", url: "https://en.wikipedia.org/wiki/Tiny_Wings" },
     folder: "tumblemoon",
     stack: ["TypeScript", "Vite", "canvas renderer with code-drawn linocut art", "deterministic 120 Hz engine", "synthesised Web Audio", "no server"],
-    testStats: "190 unit and property tests, 46 browser runs",
+    testStats: "192 unit and property tests, 74 browser runs",
     builtWith: "Three research lanes, two spec reviews, five parallel build slices, two Claude code reviews and codex",
     liveUrl: "https://tumblemoon-david.vercel.app",
     screenshots: [

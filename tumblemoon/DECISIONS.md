@@ -98,3 +98,21 @@ dawn back was not enough: measured, it added two seconds, since dawn is usually 
 behind as it can be. So each climb also takes a second and a half off the clock that speeds
 dawn up. A perfect player lives 129 s instead of 93; dawn still always wins.
 **Mid-air.** Dawn can draw level with a flight but only ends a run on the ground.
+
+## D14: Wide on a phone, and nothing printed on the pangolin
+**Why.** The same player asked for the game to lie horizontally on a phone, and for the text not
+to cover the character.
+**Wide.** An upright phone shows little of the hill ahead, which is what the game is about. iPhones
+do not let a page lock its orientation, and many phones have rotation locked, so the page does not
+ask or wait: on an upright touch screen the whole stage lies on its side and fills it. Turn the
+phone and it is upright; if the phone turns its own screen, the stage stands straight. Everything
+is laid out against the stage with container queries, so neither case needs its own layout. A
+narrow window on a computer is left alone.
+**Nothing on the pangolin.** One module, `src/render/keepout.ts`, knows where the pangolin and the
+labels are. The pangolin's outline is measured every frame, since its tail swings farther than
+any fixed box would allow. Score words and the coach go above it, or ahead of it on a high
+flight when there is no room above. The camera keeps it below the score label. Notices moved to its
+right. The pause and result panels leave its side of the screen free, and once asleep it moves over
+before the result opens. The label on a low screen is two short rows.
+**Held by tests.** One plays ten runs at five screen sizes and fails if any word touches the
+pangolin; another does the same in the browser for labels, notices and panels.

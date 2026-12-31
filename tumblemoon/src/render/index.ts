@@ -3,6 +3,7 @@ import type { RunState } from "../engine/types.ts";
 import { createCameraRig } from "./camera.ts";
 import { createCast } from "./cast/index.ts";
 import { inksFor, negative, PELTS } from "./inks.ts";
+import { bodyBox, type Box } from "./keepout.ts";
 import type { Painting, Renderer } from "./types.ts";
 import { createWorld } from "./world/index.ts";
 
@@ -20,6 +21,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   let wipe = 0; let dawnShown = 0; let needsReset = true;
   let goal: 0 | 1 = 0;
   let subject: RunState | null = null;
+  let body: Box = { left: 0, top: 0, right: 0, bottom: 0 };
 
   /** Each land's sky starts where the land does: the next print slides in beside the last. */
   function backdrops(p: Painting, flip: boolean): void {
@@ -35,6 +37,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   }
 
   return {
+    get body() { return body; },
     resize(w, h, ratio) {
       width = Math.max(1, w); height = Math.max(1, h); dpr = Math.min(2, Math.max(1, ratio));
       canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
@@ -44,10 +47,11 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     notify(events, run) { cast.notify(events, run); },
     draw(view) {
       const { run } = view;
-      if (needsReset || subject !== run) { rig.reset(run, width, height, view.scene === "title"); needsReset = false; subject = run; }
+      if (needsReset || subject !== run) { rig.reset(run, width, height, view.scene); needsReset = false; subject = run; }
       const bodyX = run.prevX + (run.x - run.prevX) * view.alpha;
       const bodyY = run.prevY + (run.y - run.prevY) * view.alpha;
-      rig.update(run, bodyX, bodyY, width, height, view.dt, view.reducedMotion, view.scene === "title");
+      cast.pose(view, bodyX, view.ghost ? view.ghost.prevX + (view.ghost.x - view.ghost.prevX) * view.alpha : 0);
+      rig.update(run, bodyX, bodyY, width, height, view.dt, view.reducedMotion, view.scene, -cast.reach.top);
       const { camera } = rig;
       const halfW = width / 2 / camera.zoom, halfH = height / 2 / camera.zoom;
       const p: Painting = {
@@ -66,6 +70,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       wipe = wipe < goal ? Math.min(goal, wipe + view.dt / WIPE_SECONDS) : Math.max(goal, wipe - view.dt / WIPE_SECONDS);
 
       cast.update(p);
+      body = bodyBox(cast.reach, (bodyX - camera.x) * camera.zoom + width / 2, (bodyY - camera.y) * camera.zoom + height / 2, camera.zoom);
       const inks = inksFor(run.landIndex); const pelt = PELTS.find((x) => x.id === view.pelt) ?? PELTS[0]!;
       const paint = (flip: boolean) => {
         const k = flip ? negative(inks) : inks;

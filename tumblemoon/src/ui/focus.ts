@@ -1,12 +1,18 @@
 export type Direction = "up" | "down" | "left" | "right";
 export const ARROWS: Readonly<Record<string, Direction>> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 
+/** A phone held upright, when the stage lies on its side. The same question as in base.css. */
+const SIDEWAYS = "(orientation: portrait) and (pointer: coarse)";
+/** Which way on the glass is each way on the stage, when it lies on its side. */
+const TURNED: Readonly<Record<Direction, Direction>> = { up: "right", right: "down", down: "left", left: "up" };
+
 const visible = (el: HTMLElement): boolean => !el.closest("[hidden]");
 export const controlsIn = (screen: HTMLElement): HTMLElement[] =>
   [...screen.querySelectorAll<HTMLElement>("button, input, textarea")].filter(visible);
 
 /** The nearest control that way on the screen, by where things are drawn rather than by their order in the page. */
-export function neighbour(from: HTMLElement, all: readonly HTMLElement[], way: Direction): HTMLElement | null {
+export function neighbour(from: HTMLElement, all: readonly HTMLElement[], towards: Direction): HTMLElement | null {
+  const way = window.matchMedia?.(SIDEWAYS).matches ? TURNED[towards] : towards;
   const a = from.getBoundingClientRect();
   let best: HTMLElement | null = null, least = Infinity;
   for (const el of all) {

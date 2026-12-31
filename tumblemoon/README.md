@@ -45,6 +45,8 @@ code inside it. It needs no server and no network. A push to `main` deploys it.
 | Pause | `Esc` or `P` | the pause button | |
 | Mute | `M` | the speaker button | |
 
+On a phone the game is always wide: turn the phone on its side, even with rotation locked.
+
 **Roll** is the main game: new hills every time. **Tonight's trail** is the same hills
 for everyone on the same date, and races the ghost of your best run today. **Stroll** has
 no dawn and no score.
@@ -88,10 +90,10 @@ for the pangolin. The moon in the sky shows tonight's real phase.
 | Path | What it is |
 |---|---|
 | [`SPEC.md`](SPEC.md) | Rules, every control, the look, architecture |
-| [`DECISIONS.md`](DECISIONS.md) | D1 to D13, each with its reason |
+| [`DECISIONS.md`](DECISIONS.md) | D1 to D14, each with its reason |
 | [`research/`](research) | What was looked up first, with sources |
 | `src/engine/` | Terrain, physics, scoring, the bot and the coach |
-| `src/render/` | `inks`, `carve`, `camera`, and the two painters: `world/` and `cast/` |
+| `src/render/` | `inks`, `carve`, `camera`, `keepout` (where words may go), and the two painters: `world/` and `cast/` |
 | `src/audio/` | Kalimba voice, noise beds, the generative piece |
 | `src/ui/` | HTML menus and HUD, the logo |
 | `src/progress/` | Goals, multiplier, inks |
@@ -102,13 +104,13 @@ for the pangolin. The moon in the sky shows tonight's real phase.
 
 ```bash
 pnpm run verify            # typecheck, lint, unit tests
-pnpm run test:e2e          # every control, desktop and phone
+pnpm run test:e2e          # every control, desktop and phone both ways up
 pnpm run test:e2e:capture  # rewrites docs/screenshots
 ```
 
-**Verified.** 190 unit and property tests and 46 browser runs across desktop Chrome and a
-Pixel 7 viewport, covering every control in the spec, a full run to sleep, a run ended by water, pausing on
-blur, saved progress and the ghost. In Chrome on an M5 Max at 1512x827 and double
+**Verified.** 192 unit and property tests and 74 browser runs across desktop Chrome and a
+Pixel 7 viewport, upright and turned, covering every control in the spec, a full run to sleep, a run ended by water, pausing on
+blur, saved progress and the ghost, and that no text ever covers the pangolin (D14). In Chrome on an M5 Max at 1512x827 and double
 density, the title ran at a median of 8.3 ms a frame. The built file was also driven
 through every screen in Safari's engine (Playwright WebKit), including inside a sandboxed
 frame where storage is blocked. One Claude review found ten defects and codex found eight

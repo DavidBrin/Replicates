@@ -1,10 +1,12 @@
 import type { GameEvent, RunState } from "../engine/types.ts";
 import type { Inks, Pelt, PeltId } from "./inks.ts";
+import type { Box } from "./keepout.ts";
 
 /** World to screen: screen = (world - camera) * zoom + (width / 2, height / 2), in CSS pixels. */
 export interface Camera { x: number; y: number; zoom: number }
 
-export type SceneKind = "title" | "play" | "over";
+/** `demo` is the window on the How to play page: a title with no menu beside it. */
+export type SceneKind = "title" | "play" | "over" | "demo";
 
 /** What the session hands the renderer each frame. */
 export interface FrameView {
@@ -75,9 +77,13 @@ export interface WorldPainter {
  * Asleep with `run.inWater` needs a floating pose. No point lettering when `run.mode === "stroll"`.
  */
 export interface CastPainter {
+  /** How far the pangolin's pose stretches from where it meets the ground, in world units before `sizeFor`. */
+  readonly reach: Box;
   reset(): void;
   notify(events: readonly GameEvent[], run: RunState): void;
-  /** Advance particles and springs by view.dt. Called once per frame, before any drawing. */
+  /** Advances the animals by view.dt. Called once per frame, before the camera, which makes room for the pose. */
+  pose(view: FrameView, bodyX: number, ghostX: number): void;
+  /** Advances particles and words by view.dt. Called once per frame, before any drawing. */
   update(p: Painting): void;
   /** Fireflies and dew. */
   drawPickups(p: Painting, inks: Inks): void;
@@ -88,6 +94,8 @@ export interface CastPainter {
 }
 
 export interface Renderer {
+  /** Where the pangolin was last drawn, in CSS pixels of the canvas. */
+  readonly body: Box;
   resize(cssWidth: number, cssHeight: number, dpr: number): void;
   reset(run: RunState): void;
   notify(events: readonly GameEvent[], run: RunState): void;

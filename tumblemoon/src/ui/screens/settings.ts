@@ -6,6 +6,9 @@ import { sheetHead } from "./head.ts";
 
 interface Control { el: HTMLElement; refresh(s: Settings): void }
 
+/** The width of a slider's thumb, in src/ui/screens.css. */
+const THUMB = 28;
+
 function slider(ctx: Context, key: "sound" | "music", name: string): Control {
   const value = h("output", { class: "dial-value", for: `set-${key}` });
   const wedge = h("span", { class: "dial-wedge", "aria-hidden": "true" });
@@ -18,6 +21,18 @@ function slider(ctx: Context, key: "sound" | "music", name: string): Control {
       ctx.sound("tick");
     },
   });
+  // Browsers' own sliders do not follow a finger once the stage lies on its side, so this does. A slider is
+  // longer than it is thick, which tells which way it runs on the glass.
+  const follow = (e: PointerEvent) => {
+    if (e.pointerType !== "touch" || !input.hasPointerCapture(e.pointerId)) return;
+    const r = input.getBoundingClientRect(), turned = r.height > r.width;
+    const along = turned ? (e.clientY - r.top - THUMB / 2) / (r.height - THUMB) : (e.clientX - r.left - THUMB / 2) / (r.width - THUMB);
+    const level = String(Math.round(Math.min(1, Math.max(0, along)) * 10));
+    if (input.value === level) return;
+    input.value = level; input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  input.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") { input.setPointerCapture(e.pointerId); follow(e); } });
+  input.addEventListener("pointermove", follow);
   return {
     el: h("div", { class: "setting dial" }, h("label", { for: `set-${key}` }, name), h("span", { class: "dial-track" }, wedge, input), value),
     refresh(s) {

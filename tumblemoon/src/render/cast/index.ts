@@ -1,17 +1,14 @@
-import { TUNING } from "../../engine/tuning.ts";
 import type { RunState } from "../../engine/types.ts";
 import { gouge } from "../carve.ts";
 import { LANDS, type Inks, type Pelt } from "../inks.ts";
+import { BALL_REACH, sizeFor, type Box } from "../keepout.ts";
 import type { CastPainter, Painting } from "../types.ts";
 import { createEffects } from "./effects.ts";
 import { createRig, restingFigure } from "./figure.ts";
 import { requestLettering } from "./lettering.ts";
 import { createPangolin, type Outline } from "./pangolin.ts";
 import { createPickups } from "./pickups.ts";
-
-/** The pangolin never gets smaller than this on the screen, ball diameter, in pixels. */
-const FLOOR_PX = 34;
-const sizeFor = (zoom: number): number => Math.max(1, FLOOR_PX / (TUNING.radius * 2 * zoom));
+import { createTape } from "./tape.ts";
 
 export function createCast(): CastPainter {
   const artist = createPangolin(), effects = createEffects(), pickups = createPickups();
@@ -20,6 +17,17 @@ export function createCast(): CastPainter {
   let subject: RunState | null = null, racing: RunState | null = null;
   /** Where the ghost is cut out before it is laid on the print. */
   let block: HTMLCanvasElement | null = null;
+
+  const tape = createTape(); let reach: Box = BALL_REACH;
+  /** The scales and the two outlines stand this far out from the silhouette. */
+  const SKIN = 7;
+  /** Grows with the pose at once and shrinks slowly, so words beside it hold still while the tail wags. */
+  function measure(dt: number): void {
+    artist.silhouette(tape.ctx, player.figure, () => undefined);
+    const now = tape.take(), k = Math.exp(-3 * dt);
+    const out = (was: number, is: number, grow: 1 | -1) => (grow * is >= grow * was ? is : is + (was - is) * k);
+    reach = { left: out(reach.left, now.left - SKIN, -1), top: out(reach.top, now.top - SKIN, -1), right: out(reach.right, now.right + SKIN, 1), bottom: out(reach.bottom, now.bottom + SKIN, 1) };
+  }
 
   requestLettering();
 
@@ -46,7 +54,8 @@ export function createCast(): CastPainter {
   }
 
   const cast: CastPainter = {
-    reset() { player.reset(); rival.reset(); effects.reset(); subject = racing = null; },
+    get reach() { return reach; },
+    reset() { player.reset(); rival.reset(); effects.reset(); subject = racing = null; reach = BALL_REACH; },
     notify(events, run) {
       for (const e of events) {
         if (e.type === "land") {
@@ -60,19 +69,19 @@ export function createCast(): CastPainter {
       }
       effects.notify(events, run);
     },
-    update(p) {
-      const { run, ghost, dt, time } = p.view;
+    pose({ run, ghost, dt, time }, bodyX, rivalX) {
       if (subject && subject !== run) cast.reset();
       subject = run;
       // A long frame is taken in small bites, or the springs would blow up.
       const bites = Math.max(1, Math.ceil(dt / 0.02));
-      for (let i = 0; i < bites; i++) player.advance(run, p.bodyX, Math.min(dt, 0.1) / bites, time);
+      for (let i = 0; i < bites; i++) player.advance(run, bodyX, Math.min(dt, 0.1) / bites, time);
       if (ghost) {
         if (racing !== ghost) { rival.reset(); racing = ghost; }
-        for (let i = 0; i < bites; i++) rival.advance(ghost, ghostX(p, ghost), Math.min(dt, 0.1) / bites, time + 1.3);
+        for (let i = 0; i < bites; i++) rival.advance(ghost, rivalX, Math.min(dt, 0.1) / bites, time + 1.3);
       }
-      effects.update(p);
+      measure(dt);
     },
+    update(p) { effects.update(p); },
     drawPickups(p, inks) { p.toWorld(); pickups.draw(p, inks); effects.drawUnder(p, inks); },
 
     drawGhost(p, ghost, inks) {
@@ -120,7 +129,7 @@ export function createCast(): CastPainter {
         ctx.fillStyle = inks.waterCut; ctx.fill();
       }
     },
-    drawEffects(p, inks) { p.toWorld(); snores(p, inks); effects.drawOver(p, inks); },
+    drawEffects(p, inks) { p.toWorld(); snores(p, inks); effects.drawOver(p, inks, reach); },
   };
   return cast;
 }

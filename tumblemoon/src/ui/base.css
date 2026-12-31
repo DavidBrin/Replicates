@@ -32,8 +32,24 @@ body {
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
-#world { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; }
-#ui { position: fixed; inset: 0; pointer-events: none; }
+/* Everything is laid out against the stage, never the window, so it can lie sideways. */
+#stage { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; container: stage / size; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+/*
+ * The game is always wide on a phone. Held upright, which is also what a phone with its rotation
+ * locked reports, the stage lies on its side with its top toward the right edge, ready for the
+ * phone to be turned. src/ui/focus.ts asks the same question.
+ */
+@media (orientation: portrait) and (pointer: coarse) {
+  :root {
+    --safe-t: env(safe-area-inset-right, 0px);
+    --safe-r: env(safe-area-inset-bottom, 0px);
+    --safe-b: env(safe-area-inset-left, 0px);
+    --safe-l: env(safe-area-inset-top, 0px);
+  }
+  #stage { width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
+}
 #ui [hidden] { display: none !important; }
 /* No weight, so any class below can set its own spacing. */
 :where(#ui) :where(h1, h2, h3, p, ul, dl, dd, fieldset) { margin: 0; padding: 0; border: 0; min-width: 0; font-weight: inherit; }

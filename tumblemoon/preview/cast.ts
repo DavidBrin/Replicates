@@ -60,7 +60,7 @@ function live(): void {
   const run = createRun({ mode, seed }), ghost: RunState | null = q.has("ghost") ? createRun({ mode, seed }) : null;
   const held = q.get("bot"), makeBot = () => (held === "auto" ? autopilot : held === "hold" ? () => true : held === "none" ? () => false : createCoach());
   const bot = makeBot(), ghostBot = q.get("bot") === "auto" ? createCoach() : autopilot;
-  const cast = createCast(), rig = createCameraRig(); rig.reset(run, W, H, false);
+  const cast = createCast(), rig = createCameraRig(); rig.reset(run, W, H, "over");
   const pelt = PELTS.find((p) => p.id === q.get("pelt")) ?? PELTS[0]!;
   let real: ReturnType<typeof createRenderer> | null = null;
   if (q.has("real")) { const own = document.createElement("canvas"); own.style.cssText = `position:fixed;inset:0;width:${W}px;height:${H}px`; document.body.append(own); real = createRenderer(own); real.resize(W, H, dpr); real.reset(run); }
@@ -77,7 +77,7 @@ function live(): void {
     }
     const dt = ticks * TUNING.dt; time += dt;
     const { x: bodyX, y: bodyY } = run;
-    rig.update(run, bodyX, bodyY, W, H, dt, reduced, false);
+    rig.update(run, bodyX, bodyY, W, H, dt, reduced, "over", 50);
     const { camera } = rig, hw = W / 2 / camera.zoom, hh = H / 2 / camera.zoom, want = q.get("hint");
     const view: FrameView = { run, ghost, alpha: 1, time, dt, scene: "play", pelt: pelt.id, moonPhase: 0.5, reducedMotion: reduced, hint: want === "auto" ? (advice ? "hold" : "release") : want === "hold" || want === "release" ? want : null };
     if (real) { real.draw(view); return; }
@@ -88,7 +88,7 @@ function live(): void {
     };
     const land = q.has("land") ? LANDS[+q.get("land")!]! : inksFor(run.landIndex);
     const inks = q.has("negative") || (run.moonstruck > 0 && !q.has("plain")) ? negative(land) : land;
-    const t0 = performance.now(); cast.update(p); let used = performance.now() - t0;
+    const t0 = performance.now(); cast.pose(p.view, p.bodyX, p.view.ghost?.x ?? 0); cast.update(p); let used = performance.now() - t0;
     if (paint) {
       p.toScreen(); ctx.fillStyle = inks.sky; ctx.fillRect(0, 0, W, H); p.toWorld();
       for (const water of [false, true]) {

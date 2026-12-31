@@ -10,6 +10,7 @@ import type { Progress, RunSummary } from "../progress/types.ts";
 import { drawPeltSwatch } from "../render/cast/index.ts";
 import { createRenderer } from "../render/index.ts";
 import { inksFor, PELTS } from "../render/inks.ts";
+import type { Box } from "../render/keepout.ts";
 import type { Renderer } from "../render/types.ts";
 import { DEFAULT_SETTINGS, parseSettings } from "../storage/settings.ts";
 import { KEYS, type Store } from "../storage/store.ts";
@@ -30,6 +31,8 @@ export interface Session {
   readonly ui: Ui;
   readonly run: RunState; readonly ghost: RunState | null;
   readonly progress: Progress; readonly settings: Settings;
+  /** Where the pangolin was last drawn on the stage. */
+  readonly body: Box;
   /** Test hooks: stop the clock, crank it by hand, let the bot play. */
   freeze(on: boolean): void; advance(ticks: number): void; setBot(on: boolean): void;
   dispose(): void;
@@ -257,7 +260,7 @@ export function createSession(parts: SessionParts): Session {
       mini.notify(out, r); out.length = 0;
       if (r.landIndex > 2) { r = createRun({ mode: "stroll", seed: 7 }); advise = createCoach(); mini.reset(r); }
       if (r.holding !== held) { held = r.holding; onHold(held); }
-      mini.draw({ run: r, ghost: null, alpha: left / TUNING.dt, time: t, dt, scene: "title", pelt: progress.pelt, moonPhase: moonNow(), reducedMotion: reduced(), hint: null });
+      mini.draw({ run: r, ghost: null, alpha: left / TUNING.dt, time: t, dt, scene: "demo", pelt: progress.pelt, moonPhase: moonNow(), reducedMotion: reduced(), hint: null });
     };
     id = win.requestAnimationFrame(frame); win.addEventListener("resize", size);
     return () => { win.cancelAnimationFrame(id); win.removeEventListener("resize", size); };
@@ -289,6 +292,7 @@ export function createSession(parts: SessionParts): Session {
 
   return {
     ui,
+    get body() { return renderer.body; },
     get run() { return run; }, get ghost() { return ghost; }, get progress() { return progress; }, get settings() { return settings; },
     freeze(on) { frozen = on; last = null; },
     advance(ticks) { for (let i = 0; i < ticks; i++) tick(); acc = 0; paint(ticks * TUNING.dt); },

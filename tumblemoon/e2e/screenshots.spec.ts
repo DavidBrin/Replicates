@@ -4,6 +4,8 @@ import { button, open, test } from "./helpers.ts";
 
 // Rewrites docs/screenshots/. Run with: pnpm run test:e2e:capture
 test.skip(!process.env.CAPTURE, "only when capturing");
+// The phone pictures are taken with the phone turned, which is how the game is played on one.
+test.skip(({ isMobile, viewport }) => isMobile && viewport!.height > viewport!.width, "upright, the picture would lie on its side");
 const out = (name: string) => fileURLToPath(new URL(`../docs/screenshots/${name}.png`, import.meta.url));
 
 /**
@@ -21,11 +23,11 @@ const playUntil = (page: Page, when: string, botFor = 999) => page.evaluate(([so
 }, [when, botFor] as const);
 const tonight = async (page: Page) => { await open(page); await button(page, /^Tonight/).click(); };
 
-test("title", async ({ page }, info) => { await open(page); await page.waitForTimeout(2600); await page.screenshot({ path: out(info.project.name === "phone" ? "title-phone" : "title") }); });
+test("title", async ({ page }, info) => { await open(page); await page.waitForTimeout(2600); await page.screenshot({ path: out(info.project.name === "phone-turned" ? "title-phone" : "title") }); });
 test("coach", async ({ page }, info) => {
   await open(page); await button(page, /^Roll/).click();
   await page.evaluate(() => { const s = window.__tumblemoon; s.freeze(true); s.advance(170); for (let i = 0; i < 40; i++) s.advance(2); });
-  await page.screenshot({ path: out(info.project.name === "phone" ? "play-phone" : "coach") });
+  await page.screenshot({ path: out(info.project.name === "phone-turned" ? "play-phone" : "coach") });
 });
 test.describe("desktop only", () => {
   test.skip(({ isMobile }) => isMobile, "one set is enough");

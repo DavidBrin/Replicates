@@ -194,7 +194,54 @@ test("erasing progress while paused also drops the multiplier in play", async ({
 
 test("a window resize mid-run keeps the picture filling the screen", async ({ page }) => {
   await open(page); await button(page, /^Roll/).click(); await page.setViewportSize({ width: 700, height: 900 });
-  await expect.poll(() => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>("#world")!; return c.width / Math.min(2, devicePixelRatio) === innerWidth && c.clientHeight === innerHeight; })).toBe(true);
+  await expect.poll(() => page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>("#world")!, r = c.getBoundingClientRect(), k = Math.min(2, devicePixelRatio);
+    return Math.abs(r.width - innerWidth) < 1 && Math.abs(r.height - innerHeight) < 1 && c.width === Math.round(c.clientWidth * k) && c.height === Math.round(c.clientHeight * k); })).toBe(true);
+});
+
+test("the stage is always wide on a phone, and a panel scrolls and a slider slides under a finger", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "fingers only");
+  await open(page);
+  const stage = await page.evaluate(() => { const s = document.querySelector<HTMLElement>("#stage")!, r = s.getBoundingClientRect(); return { w: s.clientWidth, h: s.clientHeight, fills: Math.abs(r.width - innerWidth) < 1 && Math.abs(r.height - innerHeight) < 1 && Math.abs(r.left) < 1 && Math.abs(r.top) < 1 }; });
+  expect(stage.w).toBeGreaterThan(stage.h); expect(stage.fills).toBe(true);
+  const upright = page.viewportSize()!.height > page.viewportSize()!.width;
+  // Along and down as someone holding the phone sideways sees them, on the glass as it really is.
+  const cdp = await page.context().newCDPSession(page);
+  const drag = async (x: number, y: number, along: number, down: number) => {
+    const [dx, dy] = upright ? [-down, along] : [along, down];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const middle = async (name: string) => { const b = (await page.locator(name).filter({ visible: true }).first().boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const; };
+  await button(page, /^Settings/).click();
+  const sound = await page.evaluate(() => window.__tumblemoon.settings.sound);
+  // From the middle toward the quiet end, so it cannot stop where it already was.
+  await drag(...(await middle(".dial input")), -90, 0);
+  await expect.poll(() => page.evaluate(() => window.__tumblemoon.settings.sound)).toBeLessThan(5); expect(sound).toBeGreaterThan(5);
+  await page.keyboard.press("Escape"); await button(page, /^Goals/).click();
+  await drag(...(await middle(".goals .sheet-body")), 0, -90);
+  await expect.poll(() => page.evaluate(() => document.querySelector(".goals .sheet-body")!.scrollTop)).toBeGreaterThan(40);
+});
+
+test("no label, notice or panel ever covers the pangolin", async ({ page }) => {
+  await open(page); await button(page, /^Roll/).click();
+  const covered = () => page.evaluate(() => {
+    const s = window.__tumblemoon, stage = document.querySelector<HTMLElement>("#stage")!, b = s.body, sideways = stage.getBoundingClientRect().width !== stage.clientWidth;
+    return [...document.querySelectorAll<HTMLElement>(".hud-label, .slip, .hud .corner, .aside .sheet")].filter((el) => {
+      const r = el.getBoundingClientRect(); if (r.width === 0) return false;
+      const box = sideways ? { left: r.top, right: r.bottom, top: innerWidth - r.right, bottom: innerWidth - r.left } : r;
+      return box.left < b.right && box.right > b.left && box.top < b.bottom && box.bottom > b.top;
+    }).map((el) => `${el.className} at tick ${s.run.tick}`);
+  });
+  await page.evaluate(() => { const s = window.__tumblemoon; s.freeze(true); s.setBot(true); });
+  for (let i = 0; i < 90; i++) {
+    // The longest notices there are, all the time.
+    await page.evaluate((n) => { const s = window.__tumblemoon; s.ui.announce("Water ahead. Hold down the long slope, let go on the ramp.", "water"); if (n % 2) s.ui.announce("Make 3 smooth landings in one run", "goal"); for (let k = 0; k < 12; k++) s.advance(3); }, i);
+    expect(await covered()).toEqual([]);
+  }
+  await page.keyboard.press("Escape"); expect(await screen(page)).toBe("paused"); expect(await covered()).toEqual([]); await page.keyboard.press("Escape");
+  await page.evaluate(() => { const s = window.__tumblemoon; s.setBot(false); for (let i = 0; i < 9000 && s.ui.screen !== "over"; i++) s.advance(4); for (let i = 0; i < 100; i++) s.advance(3); });
+  expect(await screen(page)).toBe("over"); expect(await covered()).toEqual([]);
 });
 
 test("letting go is felt on the very next tick", async ({ page }) => {
