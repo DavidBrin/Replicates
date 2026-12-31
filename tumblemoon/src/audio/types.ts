@@ -9,6 +9,8 @@ export interface AudioFrame {
   /** dawnCloseness, 0 to 1. */
   dawn: number;
   landIndex: number;
+  /** How fast the world runs, 1 and up. The music keeps up with it. */
+  tempo: number;
 }
 export type UiSound = "press" | "back" | "tick" | "goal" | "unlock";
 /** `audio/index.ts` exports `createAudio(options?: { createContext?: () => AudioContext }): GameAudio`. */

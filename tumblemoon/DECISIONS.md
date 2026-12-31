@@ -23,8 +23,8 @@ but never to a stop. Water is the exception since D12.
 
 ## D5: Tuning was simulated before anything was drawn
 **Decision.** `scripts/simulate.ts` plays eight kinds of player over forty seeds.
-**Result.** Median run since D12: never pressing 15 s, always pressing 16 s, novice 24 s,
-casual 32 s, good 71 s, perfect 108 s. Before it: 37, 45, 89, 120, 157 and 233 s.
+**Result.** Median run since D13: never pressing 15 s, always pressing 16 s, novice 21 s,
+casual 31 s, good 72 s, perfect 129 s. Before it: 37, 45, 89, 120, 157 and 233 s.
 
 ## D6: Vite and TypeScript, no framework
 **Decision.** This folder does not use Next.js as its siblings do.
@@ -84,3 +84,17 @@ pangolin could drown. Crossing the lip is now always a take-off, with a test for
 **Kept out.** Stroll has no end, so there the water only slows the pangolin.
 **Saved games.** Goals that shorter runs put out of reach were lowered, and whoever had met
 the old one keeps it. Records from the old rules are dropped, since they could not be beaten.
+
+## D13: Height buys time, and the tempo climbs
+**Why.** After D12 the same player liked how dawn picks up the tempo and wanted more of it, but
+not to fall asleep in mid-air: going above the clouds should push the sun back, so that
+height keeps a run alive.
+**Tempo.** The engine's time step grows through a run, so everything quickens together while
+every hill, flight and leap keeps its shape. What could be cleared still can, with less time
+to react. The music follows. Clocks a player reads, such as moonstruck's, stay in real time.
+**Clouds.** The line came down from 640 to 470 units above the middle ground, because a good
+player used to reach it once in three runs and now does about eight times in one. Knocking
+dawn back was not enough: measured, it added two seconds, since dawn is usually as far
+behind as it can be. So each climb also takes a second and a half off the clock that speeds
+dawn up. A perfect player lives 129 s instead of 93; dawn still always wins.
+**Mid-air.** Dawn can draw level with a flight but only ends a run on the ground.

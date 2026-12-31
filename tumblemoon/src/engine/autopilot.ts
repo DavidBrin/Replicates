@@ -39,8 +39,8 @@ export const SPOKEN_LEAD = 0.1;
 
 /** Where the body will be in `lead` seconds if the button stays as it is. */
 function ahead(s: RunState, lead: number): Flight & { grounded: boolean } {
-  let { x, y, vy, grounded } = s; const { vx } = s; const dt = 1 / 60; const g = s.holding ? T.gravityCurl : T.gravityFloat;
-  for (let i = Math.round(lead / dt); i > 0; i--) {
+  let { x, y, vy, grounded } = s; const { vx } = s; const dt = s.tempo / 60; const g = s.holding ? T.gravityCurl : T.gravityFloat;
+  for (let i = Math.round(lead * 60); i > 0; i--) {
     x += vx * dt;
     if (!grounded) { vy += g * dt; y += vy * dt; grounded = y >= s.terrain.height(x); }
   }
@@ -72,7 +72,7 @@ export function createCoach(lead = 0): (s: RunState) => boolean {
 
 /** Plays the way a good player does: curl going down, let go going up, dive only onto a downslope. */
 export function autopilot(s: RunState): boolean {
-  if (s.grounded) return downhill(s, s.x + s.vx * 0.04);
+  if (s.grounded) return downhill(s, s.x + s.vx * 0.04 * s.tempo);
   const dive = forecast(s, s, true);
   const drift = forecast(s, s, false);
   if (mustDive(s, dive, drift)) return true;

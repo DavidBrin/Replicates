@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { createCoach } from "./autopilot.ts";
 import { createRng } from "./prng.ts";
-import { createRun, dawnCloseness, dawnSpeed, step } from "./step.ts";
+import { createRun, dawnCloseness, dawnSpeed, step, tempoAt } from "./step.ts";
 import { WATER_Y, type Land, type Terrain } from "./terrain.ts";
 import { TUNING as T } from "./tuning.ts";
 import type { GameEvent, Mode, RunState } from "./types.ts";
@@ -227,7 +227,30 @@ describe("dawn", () => {
     const s = createRun({ mode: "roll", seed: 2 }); const at = s.terrain.land(0).waterX0 + 100;
     Object.assign(s, { x: at, y: WATER_Y, vx: T.water.paddle, vy: 0, inWater: true, tick: 2000, dawnX: at - 1000 });
     step(s, false, []);
-    expect((s.dawnX - (at - 1000)) / T.dt).toBeCloseTo(dawnSpeed(s.tick * T.dt), 3);
+    expect((s.dawnX - (at - 1000)) / (T.dt * s.tempo)).toBeCloseTo(dawnSpeed(s.dawnClock), 3);
+  });
+
+  it("is pushed back, and slowed, by a flight above the clouds, once a flight", () => {
+    const s = createRun({ mode: "roll", seed: 2 }); const out: GameEvent[] = [];
+    Object.assign(s, { x: 3000, prevX: 3000, y: T.cloudLine + 2, vx: 900, vy: -500, grounded: false, tick: 4000, dawnX: 2000, dawnClock: 30 });
+    step(s, false, out);
+    expect(out.map((e) => e.type)).toContain("cloud");
+    expect(s.dawnX).toBeCloseTo(2000 - T.dawn.cloudPush + dawnSpeed(s.dawnClock) * T.dt * s.tempo * T.dawn.aboveClouds, 3);
+    expect(s.dawnClock).toBeCloseTo(30 - T.dawn.cloudSeconds + T.dt, 6);
+    out.length = 0; for (let i = 0; i < 40; i++) step(s, false, out);
+    expect(out.some((e) => e.type === "cloud")).toBe(false);
+  });
+
+  it("never puts the pangolin to sleep in the air, only once it is down and slower than dawn", () => {
+    const caught = (vx: number) => {
+      const s = createRun({ mode: "roll", seed: 2 });
+      Object.assign(s, { x: 500, prevX: 500, y: -400, vx, vy: 0, grounded: false, tick: 6000, dawnX: 499, dawnClock: 45 });
+      while (!s.grounded) { step(s, false, []); if (!s.grounded) { expect(s.phase).toBe("rolling"); expect(s.dawnX).toBeLessThanOrEqual(s.x); } }
+      for (let i = 0; i < 3; i++) step(s, false, []);
+      return s;
+    };
+    expect(caught(200)).toMatchObject({ phase: "asleep", ending: "dawn", grounded: true });
+    expect(caught(1500).phase).toBe("rolling");
   });
 
   it("is as close as can be once asleep, and never arrives on a stroll", () => {
@@ -243,6 +266,15 @@ describe("dawn", () => {
     expect(stroll.phase).toBe("rolling");
     expect(out.some((e) => e.type === "asleep")).toBe(false);
     expect(dawnCloseness(stroll)).toBe(0);
+  });
+});
+
+describe("tempo", () => {
+  it("climbs through a run to its limit, and never on a stroll", () => {
+    expect(tempoAt(0, "roll")).toBe(1);
+    expect(tempoAt(60, "tonight")).toBeGreaterThan(1.3);
+    expect(tempoAt(10_000, "roll")).toBe(T.tempo.most);
+    expect(tempoAt(10_000, "stroll")).toBe(1);
   });
 });
 

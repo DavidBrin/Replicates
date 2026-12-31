@@ -17,7 +17,7 @@ const EVENTS: GameEvent[] = [
 ];
 const UI: UiSound[] = ["press", "back", "tick", "goal", "unlock"];
 const frame = (patch: Partial<AudioFrame> = {}): AudioFrame => ({
-  playing: true, speed: 0.6, grounded: true, curled: false, inWater: false, moonstruck: false, asleep: false, dawn: 0, landIndex: 0, ...patch,
+  playing: true, speed: 0.6, grounded: true, curled: false, inWater: false, moonstruck: false, asleep: false, dawn: 0, landIndex: 0, tempo: 1, ...patch,
 });
 
 let ctx: MockContext;
@@ -144,6 +144,13 @@ describe("scheduler", () => {
       expect(n.startTime!).toBeGreaterThanOrEqual(ctx.currentTime);
       expect(n.startTime!).toBeLessThan(ctx.currentTime + LOOKAHEAD_S + 0.02);
     }
+  });
+
+  it("plays faster as the tempo rises", () => {
+    const g = buildGraph(ctx.asContext()); const steps = (tempo: number) => {
+      const music = newMusic(); scheduleMusic(g, music, { ...newMood(), playing: true, tempo }, 0, 10); return music.step;
+    };
+    expect(steps(1.5) / steps(1)).toBeCloseTo(1.5, 1);
   });
 
   it("changes layers only on bar lines", () => {

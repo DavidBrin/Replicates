@@ -14,7 +14,7 @@ const STATS = Object.keys({
 const PELT_IDS = Object.keys({ persimmon: 0, moss: 0, rainwater: 0, bone: 0 } satisfies Record<PeltId, 0>) as PeltId[];
 
 const fresh = (): Progress => ({
-  version: 2, done: [], totals: {}, best: 0, bestMetres: 0, runs: 0, pelt: "persimmon", taught: false, tonight: null,
+  version: 3, done: [], totals: {}, best: 0, bestMetres: 0, runs: 0, pelt: "persimmon", taught: false, tonight: null,
 });
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -68,7 +68,7 @@ function parseTonight(value: unknown): Progress["tonight"] {
 }
 
 function parse(value: unknown): Progress {
-  if (!isObject(value) || (value.version !== 1 && value.version !== 2)) return fresh();
+  if (!isObject(value) || ![1, 2, 3].includes(value.version as number)) return fresh();
   const p = fresh();
   p.done = parseDone(value.done);
   if (isObject(value.totals)) {
@@ -78,11 +78,11 @@ function parse(value: unknown): Progress {
     }
   }
   // Version 1 was played under a slower dawn and kinder water: its records could not be beaten now,
-  // and its ghost would not repeat its run.
-  if (value.version === 2) {
+  // and neither older version's ghost would repeat its run under the rules of today.
+  if (value.version !== 1) {
     p.best = count(value.best);
     p.bestMetres = count(value.bestMetres);
-    p.tonight = parseTonight(value.tonight);
+    if (value.version === 3) p.tonight = parseTonight(value.tonight);
   }
   p.runs = Math.floor(count(value.runs));
   const pelt = PELT_IDS.find((id) => id === value.pelt);

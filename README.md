@@ -14,7 +14,8 @@ and research notes.
 The second original game in the repository. The request was "a game of your choice, no
 direction". Hold to curl into a ball and race down a moonlit hill; let go to uncurl and
 float off the crest. Every land ends in a ramp over water: carry your speed across or go
-under. The sun is coming up behind, and when it catches up the pangolin lies down and sleeps. It belongs to the momentum-hill genre of *Wavespark* and *Tiny
+under. The sun is coming up behind, faster all the time; rising above the clouds pushes it
+back, and when it catches up the pangolin lies down and sleeps. It belongs to the momentum-hill genre of *Wavespark* and *Tiny
 Wings* and shares only the mechanic with them.
 
 | Title | Between two prints | Dawn |
@@ -27,14 +28,14 @@ next print slides in beside the last as you leap to it. The moon shows tonight's
 phase, with a pangolin asleep in it.
 
 **The feel was simulated before it was drawn.** Eight kinds of player over forty seeds set
-the tuning: never pressing lasts 15 s, a casual player 32 s, a perfect bot 108 s. A test
+the tuning: never pressing lasts 15 s, a casual player 31 s, a perfect bot 129 s. A test
 checks that every leap can be cleared, however slowly you reach the slide. The same
 deterministic engine makes the daily ghost a short list of button changes.
 
 Vite and TypeScript, no framework · canvas world, HTML menus · synthesised kalimba ·
-one self-contained HTML file · **185 unit and property tests** · 46 browser runs.
+one self-contained HTML file · **190 unit and property tests** · 46 browser runs.
 
-**[Read the README →](tumblemoon/README.md)** ·
+**[Play it live →](https://tumblemoon-david.vercel.app)** · **[Read the README →](tumblemoon/README.md)** ·
 [Spec](tumblemoon/SPEC.md) · [Decisions](tumblemoon/DECISIONS.md) · [Research](tumblemoon/research)
 
 ---

@@ -46,7 +46,11 @@ export const TUNING = {
     drag: 1.7,
   },
 
-  cloudLine: -640,
+  cloudLine: -470,
+
+  /** The whole world quickens as a run goes on: the same hills and flights, played faster. */
+  tempo: { steadySeconds: 8, perSecond: 0.007, most: 1.6 },
+
 
   dawn: {
     startLead: 2300,
@@ -55,6 +59,13 @@ export const TUNING = {
     /** Dawn gains this much speed every second and never levels off: no run outlasts it. */
     perSecond: 7,
     graceSeconds: 5,
+    /**
+     * Rising through the clouds knocks dawn back this far and takes seconds off the clock that speeds it up;
+     * while the flight stays up there it creeps at this share of its pace.
+     */
+    cloudPush: 350,
+    cloudSeconds: 1.5,
+    aboveClouds: 0.3,
   },
 
   score: {

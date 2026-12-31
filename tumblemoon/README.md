@@ -29,13 +29,15 @@ print and sounds like a kalimba.
 
 ## Play
 
+**https://tumblemoon-david.vercel.app**, or on your own machine:
+
 ```bash
 pnpm install
 pnpm run dev        # http://localhost:3600
 ```
 
 `pnpm run build` writes one self-contained `dist/index.html` with fonts, art, sound and
-code inside it. It needs no server and no network.
+code inside it. It needs no server and no network. A push to `main` deploys it.
 
 | | Keyboard | Mouse or touch | Gamepad |
 |---|---|---|---|
@@ -53,7 +55,11 @@ points double. Fireflies come in strings and dew gives a push.
 **The water.** A signpost marks the top of the long slide that ends every land. Hold all the
 way down, let go on the ramp, and you clear it, however slowly you arrived. Fall short with
 speed and you skip, lose most of it and paddle out while dawn gains. Meet the water without
-speed from the ramp and the run is over. Dawn only gets faster, so every run ends.
+speed from the ramp and the run is over.
+
+**Dawn and the clouds.** Dawn and the whole world get faster as a run goes on, music
+included. Rising above the clouds pushes dawn back and slows it. It never catches you in the
+air, only once you are down, and in the end it always wins.
 
 Goals come in four pages of
 three; each finished page raises the score multiplier, and three of them unlock an ink
@@ -66,8 +72,8 @@ for the pangolin. The moon in the sky shows tonight's real phase.
   the ticks where the button changed, and why a test can check that it repeats a run to
   the last bit.
 - **Tuned by simulation, then drawn.** `pnpm run simulate` plays eight kinds of player
-  over forty seeds. The median run is 15 s if you never press, 32 s for a casual player,
-  71 s for a good one and 108 s for a perfect one (D5, D12).
+  over forty seeds. The median run is 15 s if you never press, 31 s for a casual player,
+  72 s for a good one and 129 s for a perfect one (D5, D13).
 - **The leap is a promise with a test.** However a player comes to the slide, there is a
   moment to press and a moment to let go that clears the water, usually with half a second
   to spare. Tests search for it from many arrivals and from a standstill.
@@ -82,7 +88,7 @@ for the pangolin. The moon in the sky shows tonight's real phase.
 | Path | What it is |
 |---|---|
 | [`SPEC.md`](SPEC.md) | Rules, every control, the look, architecture |
-| [`DECISIONS.md`](DECISIONS.md) | D1 to D12, each with its reason |
+| [`DECISIONS.md`](DECISIONS.md) | D1 to D13, each with its reason |
 | [`research/`](research) | What was looked up first, with sources |
 | `src/engine/` | Terrain, physics, scoring, the bot and the coach |
 | `src/render/` | `inks`, `carve`, `camera`, and the two painters: `world/` and `cast/` |
@@ -100,7 +106,7 @@ pnpm run test:e2e          # every control, desktop and phone
 pnpm run test:e2e:capture  # rewrites docs/screenshots
 ```
 
-**Verified.** 185 unit and property tests and 46 browser runs across desktop Chrome and a
+**Verified.** 190 unit and property tests and 46 browser runs across desktop Chrome and a
 Pixel 7 viewport, covering every control in the spec, a full run to sleep, a run ended by water, pausing on
 blur, saved progress and the ghost. In Chrome on an M5 Max at 1512x827 and double
 density, the title ran at a median of 8.3 ms a frame. The built file was also driven
@@ -112,7 +118,7 @@ review.
 
 **Not verified.** Nobody has listened to it yet: sound levels were measured, taste was
 not. It has not been played on a real phone, in Safari by hand, or with a real gamepad,
-and the balance rests on simulated players and one person's first impression.
+and the balance rests on simulated players and one person's impressions.
 
 ## Credits
 

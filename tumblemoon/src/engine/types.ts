@@ -33,12 +33,16 @@ export interface RunState {
   /** 0 stretched out, 1 a ball; eased, for drawing. */
   curl: number;
   airTime: number; airTop: number; cloudTouched: boolean; 
+  /** How fast the world runs against the clock: 1 at the start, more as the run goes on. */
+  tempo: number;
   /** The land whose ramp this flight left from, or -1. */
   leapFrom: number;
   streak: number; moonstruck: number;
   landIndex: number;
-  /** Dawn's front, in world x. Always behind the pangolin until it catches up. */
+  /** Dawn's front, in world x. It can draw level with a pangolin in the air, but only ends a run on the ground. */
   dawnX: number;
+  /** Seconds that count toward dawn's speed: run time, less what the clouds took off. */
+  dawnClock: number;
   taken: Set<number>; chain: number; chainTicks: number;
   points: number; stats: RunStats;
 }

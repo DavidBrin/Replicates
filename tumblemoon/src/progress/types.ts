@@ -16,7 +16,7 @@ export interface PageView { index: number; state: "done" | "open" | "locked"; go
 
 /** Everything that is remembered. Plain JSON. */
 export interface Progress {
-  version: 2;
+  version: 3;
   done: string[];
   totals: Partial<Record<StatKey, number>>;
   best: number;

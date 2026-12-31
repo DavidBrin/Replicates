@@ -3,15 +3,16 @@ import { burst, cutBus, kalimba, type Graph } from "./graph.ts";
 import { barNotes, STEP_SECONDS, STEPS_PER_BAR, type Layers, type Note } from "./piece.ts";
 import { degreeHz, landRoot } from "./theory.ts";
 
-/** What the game is doing now; read only at bar lines. */
+/** What the game is doing now; read only at bar lines, except for the tempo. */
 export interface Mood {
   playing: boolean;
   speed: number;
   moonstruck: boolean;
   dawn: number;
   landIndex: number;
+  tempo: number;
 }
-export const newMood = (): Mood => ({ playing: false, speed: 0, moonstruck: false, dawn: 0, landIndex: 0 });
+export const newMood = (): Mood => ({ playing: false, speed: 0, moonstruck: false, dawn: 0, landIndex: 0, tempo: 1 });
 
 export const RIGHT_AT = 0.25;
 export const ANSWER_AT = 0.55;
@@ -73,7 +74,7 @@ export function scheduleMusic(g: Graph, m: Music, mood: Mood, now: number, until
     const at = m.next + (inBar % 3 === 1 ? 0.012 : 0);
     for (const note of m.bar) if (note.step === inBar) sound(g, m.root, note, at);
     m.step++;
-    m.next += STEP_SECONDS;
+    m.next += STEP_SECONDS / mood.tempo;
   }
 }
 

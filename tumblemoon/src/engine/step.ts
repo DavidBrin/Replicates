@@ -10,8 +10,8 @@ export function createRun(options: { mode: Mode; seed: number; multiplier?: numb
     tick: 0, phase: "rolling", phaseTicks: 0, ending: null,
     x: 0, y, prevX: 0, prevY: y, vx: 260, vy: 0,
     grounded: true, inWater: false, holding: false, curl: 0,
-    airTime: 0, airTop: y, cloudTouched: false, leapFrom: -1,
-    streak: 0, moonstruck: 0, landIndex: 0, dawnX: -T.dawn.startLead,
+    airTime: 0, airTop: y, cloudTouched: false, leapFrom: -1, tempo: 1,
+    streak: 0, moonstruck: 0, landIndex: 0, dawnX: -T.dawn.startLead, dawnClock: 0,
     taken: new Set(), chain: 0, chainTicks: 0, points: 0,
     stats: { metres: 0, fireflies: 0, smooth: 0, bestStreak: 0, moonstruck: 0, clouds: 0, leaps: 0, splashes: 0, lands: 1, topSpeed: 0, longestAir: 0, dew: 0, thuds: 0, seconds: 0 },
   };
@@ -22,8 +22,13 @@ export function scoreOf(s: RunState): number {
   return Math.round((s.stats.metres * T.score.perMetre + s.points) * s.multiplier);
 }
 
-export function dawnSpeed(seconds: number): number {
-  return T.dawn.baseSpeed + seconds * T.dawn.perSecond;
+export function dawnSpeed(clock: number): number {
+  return T.dawn.baseSpeed + clock * T.dawn.perSecond;
+}
+
+/** A stroll never hurries. */
+export function tempoAt(seconds: number, mode: Mode): number {
+  return mode === "stroll" ? 1 : Math.min(T.tempo.most, 1 + Math.max(0, seconds - T.tempo.steadySeconds) * T.tempo.perSecond);
 }
 
 /** 0 when dawn is as far behind as it can be, 1 when it has arrived. */
@@ -34,8 +39,10 @@ export function dawnCloseness(s: RunState): number {
 }
 
 export function step(s: RunState, hold: boolean, out: GameEvent[]): void {
-  const dt = T.dt;
   s.tick++; s.phaseTicks++;
+  if (s.phase === "rolling") s.tempo = tempoAt(s.tick * T.dt, s.mode);
+  // The world moves by `dt`; clocks a player reads, such as the moonstruck one, keep real time.
+  const dt = T.dt * s.tempo;
   s.prevX = s.x; s.prevY = s.y;
   if (s.phase === "asleep") hold = false;
   if (hold !== s.holding) { s.holding = hold; out.push({ type: hold ? "curl" : "uncurl" }); }
@@ -58,12 +65,12 @@ export function step(s: RunState, hold: boolean, out: GameEvent[]): void {
   const speed = Math.hypot(s.vx, s.vy);
   s.stats.topSpeed = Math.max(s.stats.topSpeed, speed);
   s.stats.metres = Math.max(s.stats.metres, s.x / T.unitsPerMetre);
-  s.stats.seconds = s.tick * dt;
+  s.stats.seconds = s.tick * T.dt;
 
   collect(s, out, award);
 
   if (s.moonstruck > 0) {
-    s.moonstruck -= dt;
+    s.moonstruck -= T.dt;
     if (s.moonstruck <= 0) { s.moonstruck = 0; s.streak = 0; out.push({ type: "moonstruck", on: false }); }
   }
 
@@ -74,9 +81,12 @@ export function step(s: RunState, hold: boolean, out: GameEvent[]): void {
   }
 
   if (s.mode !== "stroll") {
-    if (s.tick * dt > T.dawn.graceSeconds) s.dawnX += dawnSpeed(s.tick * dt) * dt;
+    s.dawnClock += T.dt;
+    const { seconds } = s.stats; const high = !s.grounded && s.y < T.cloudLine;
+    if (seconds > T.dawn.graceSeconds) s.dawnX += dawnSpeed(s.dawnClock) * dt * (high ? T.dawn.aboveClouds : 1);
     s.dawnX = Math.max(s.dawnX, s.x - T.dawn.maxLead);
-    if (s.dawnX >= s.x) fallAsleep(s, "dawn", out);
+    // Nobody falls asleep in the air: dawn waits underneath, and a landing faster than it still gets away.
+    if (s.dawnX >= s.x) { if (s.grounded) fallAsleep(s, "dawn", out); else s.dawnX = s.x; }
   }
 }
 
@@ -144,7 +154,9 @@ function fly(s: RunState, hold: boolean, dt: number, out: GameEvent[], award: (n
   s.x += s.vx * dt; s.y += s.vy * dt;
   s.airTime += dt; s.airTop = Math.min(s.airTop, s.y);
   if (!s.cloudTouched && s.y < T.cloudLine && s.phase === "rolling") {
-    s.cloudTouched = true; s.stats.clouds++; out.push({ type: "cloud", points: award(T.score.cloud) });
+    s.cloudTouched = true; s.stats.clouds++;
+    out.push({ type: "cloud", points: award(T.score.cloud) });
+    s.dawnX -= T.dawn.cloudPush; s.dawnClock = Math.max(0, s.dawnClock - T.dawn.cloudSeconds);
   }
   // However it took off, a flight that passes the lip in the air is a leap in progress.
   const over = s.terrain.landAt(s.x);

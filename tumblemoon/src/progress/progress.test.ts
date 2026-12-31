@@ -119,13 +119,18 @@ describe("parse", () => {
     expect(rules.parse(old)).toEqual({ ...rules.fresh(), done: ["fireflies-40", "smooth-3", "metres-5000", "lands-4"], totals: { metres: 9000 }, runs: 8, pelt: "moss", taught: true });
   });
 
-  it.each([null, undefined, 1, "x", [], [1], {}, { version: 3, best: 5 }])("gives fresh for %o", (value) => {
+  it("keeps records from the second version, but not a ghost that would now roll differently", () => {
+    const p = rules.parse({ version: 2, best: 900, bestMetres: 300, tonight: { date: "2026-01-02", best: 700, ghost: [3, 9] } });
+    expect(p).toMatchObject({ version: 3, best: 900, bestMetres: 300, tonight: null });
+  });
+
+  it.each([null, undefined, 1, "x", [], [1], {}, { version: 4, best: 5 }])("gives fresh for %o", (value) => {
     expect(rules.parse(value)).toEqual(rules.fresh());
   });
 
   it("repairs bad fields", () => {
     const p = rules.parse({
-      version: 2, done: ["nope", 4, "streak-15", "smooth-3", "smooth-3"], totals: { metres: -5, smooth: NaN, dew: "9", fireflies: 7, junk: 1 },
+      version: 3, done: ["nope", 4, "streak-15", "smooth-3", "smooth-3"], totals: { metres: -5, smooth: NaN, dew: "9", fireflies: 7, junk: 1 },
       best: NaN, bestMetres: -1, runs: Infinity, pelt: "bone", taught: "yes", tonight: { date: 3, best: 1, ghost: [] },
     });
     expect(p).toEqual({ ...rules.fresh(), done: ["smooth-3"], totals: { fireflies: 7 } });
@@ -133,12 +138,12 @@ describe("parse", () => {
 
   it.each([[[3, 2]], [[2, 2]], [[-1]], [[1.5]], [["1"]], [Array.from({ length: 20_001 }, (_, i) => i)], [null]])(
     "drops a bad ghost but keeps tonight's score (%#)", (ghost) => {
-      const p = rules.parse({ version: 2, tonight: { date: "2026-01-02", best: 12, ghost } });
+      const p = rules.parse({ version: 3, tonight: { date: "2026-01-02", best: 12, ghost } });
       expect(p.tonight).toEqual({ date: "2026-01-02", best: 12, ghost: [] });
     });
 
   it("survives anything", () => {
-    const shaped = fc.record({ version: fc.constantFrom(1, 2), done: fc.anything(), totals: fc.anything(), best: fc.anything(), pelt: fc.anything(), tonight: fc.anything(), runs: fc.anything() }, { requiredKeys: ["version"] });
+    const shaped = fc.record({ version: fc.constantFrom(1, 2, 3), done: fc.anything(), totals: fc.anything(), best: fc.anything(), pelt: fc.anything(), tonight: fc.anything(), runs: fc.anything() }, { requiredKeys: ["version"] });
     fc.assert(fc.property(fc.oneof(fc.anything(), shaped), (value) => {
       const p = rules.parse(value);
       expect(rules.isUnlocked(p, p.pelt)).toBe(true);

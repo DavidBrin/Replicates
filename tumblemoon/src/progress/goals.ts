@@ -27,11 +27,11 @@ export const PAGES: readonly PageDef[] = [
   { unlocks: null, goals: [
     run("streak-15", "bestStreak", 15, "Make 15 smooth landings in a row"),
     run("lands-9", "lands", 9, "Reach the ninth land in one run"),
-    total("clouds-3", "clouds", 3, "Touch the clouds 3 times in total"),
+    run("clouds-12", "clouds", 12, "Rise above the clouds 12 times in one run"),
   ] },
 ];
 
 /** Goals from the first, longer game, and the easier ones that took their place. Whoever met the old one keeps the new. */
 export const REPLACED: Readonly<Record<string, string>> = {
-  "fireflies-60": "fireflies-40", "lands-6": "lands-4", "fireflies-250": "fireflies-130", "leaps-7": "leaps-5", "lands-14": "lands-9",
+  "fireflies-60": "fireflies-40", "lands-6": "lands-4", "fireflies-250": "fireflies-130", "leaps-7": "leaps-5", "lands-14": "lands-9", "clouds-3": "clouds-12",
 };

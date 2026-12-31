@@ -15,7 +15,7 @@ export function howtoScreen(ctx: Context): Screen {
       h("p", {}, h("b", {}, "Let go"), " on the way up. It uncurls and floats off the crest."),
       h("p", {}, "Come down on a slope that matches your fall. Three smooth landings in a row make you moonstruck, and points count double."),
       h("p", {}, "A signpost means water. ", h("b", {}, "Hold"), " all the way down the long slope, then ", h("b", {}, "let go"), " on the ramp to leap across. Fall short at speed and you lose most of it. Reach the water slowly and the run is over."),
-      h("p", {}, "Dawn is right behind you, and it only gets faster. When it catches up, the pangolin falls asleep."),
+      h("p", {}, "Dawn is right behind you, and everything gets faster. ", h("b", {}, "Fly above the clouds"), " to push it back. If it reaches you on the ground, the pangolin falls asleep."),
       h("p", { class: "howto-keys" }, "Press anywhere on the screen, or use Space.")));
   const el = h("section", { class: "screen panel howto", role: "dialog", "aria-modal": "true", "aria-labelledby": "howto-name", tabindex: "-1" }, panel.el);
   let stop: (() => void) | null = null;

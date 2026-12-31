@@ -68,6 +68,8 @@ export function playEvent(g: Graph, s: EffectState, e: GameEvent, at: number): v
     case "cloud":
       burst(g, "sfx", at, { filter: "bandpass", freq: 1500, to: 3600, q: 2.5, peak: 0.19, attack: 0.18, decay: 0.55 });
       for (let i = 0; i < 3; i++) tone(g, "sfx", at + 0.07 * i, { freq: hz(15 + i * 2), peak: 0.07, attack: 0.03, decay: 0.7, detune: 6 - i * 6 });
+      // The sun, sinking back: a soft low sigh under the shimmer.
+      tone(g, "sfx", at + 0.05, { freq: hz(5), to: hz(0), glide: 0.6, type: "triangle", peak: 0.09, attack: 0.08, decay: 0.7 });
       return;
     case "splash":
       burst(g, "sfx", at, { filter: "lowpass", freq: 3200, to: 300, peak: 0.34, attack: 0.008, decay: 0.45 });

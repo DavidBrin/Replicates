@@ -124,7 +124,7 @@ export function createSession(parts: SessionParts): Session {
   const describeEnding = (): string => {
     if (run.ending === "water") return "Too slow off the ramp. The water got you.";
     if (run.inWater) return "Dawn caught you in the water.";
-    return run.grounded ? "Dawn caught you on the hills." : "Dawn caught you in the air.";
+    return "Dawn caught you on the hills.";
   };
 
   /** Counts the run toward scores, totals and goals. Also when it is left early: a goal announced is a goal kept. */
@@ -176,7 +176,7 @@ export function createSession(parts: SessionParts): Session {
     });
     audio.frame({
       playing: playing && run.phase === "rolling", speed: Math.min(1, Math.hypot(run.vx, run.vy) / TUNING.maxSpeed), grounded: run.grounded,
-      curled: run.holding, inWater: run.inWater, moonstruck: run.moonstruck > 0, asleep: scene !== "title" && run.phase === "asleep", dawn: dawnCloseness(run), landIndex: run.landIndex,
+      curled: run.holding, inWater: run.inWater, moonstruck: run.moonstruck > 0, asleep: scene !== "title" && run.phase === "asleep", dawn: dawnCloseness(run), landIndex: run.landIndex, tempo: run.tempo,
     });
     if (scene === "play") {
       noteTaught(); announceGoals(); warnOfWater();

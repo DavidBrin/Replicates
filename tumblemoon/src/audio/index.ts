@@ -112,6 +112,7 @@ export function createAudio(options: { createContext?: () => AudioContext } = {}
       mood.speed = f.speed;
       mood.moonstruck = f.moonstruck;
       mood.dawn = f.dawn;
+      mood.tempo = f.tempo;
       if (f.landIndex !== mood.landIndex) {
         mood.landIndex = f.landIndex;
         effects.root = landRoot(f.landIndex);

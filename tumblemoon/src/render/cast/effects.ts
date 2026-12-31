@@ -82,7 +82,7 @@ export function createEffects(): Effects {
       }
       case "firefly": burst(7, NICK, ["accent", "accent", "paper"], e.x, e.y, 210, 7, 0, run.vx * 0.3); break;
       case "dew": streakFor = 0.9; spray(calm ? 5 : 16, e.x - 14, e.y, 0.55, run.vx * 0.3); break;
-      case "cloud": say("Cloud", e.points, 36, 1.2, true, run); mark("ring", 0.7, x, cy, 0, 1); burst(9, DUST, ["paper"], x, cy, 170, 8, 30, run.vx * 0.5); break;
+      case "cloud": say(run.mode !== "stroll" ? "Dawn falls back" : "Cloud", e.points, 36, 1.2, true, run); mark("ring", 0.7, x, cy, 0, 1); burst(9, DUST, ["paper"], x, cy, 170, 8, 30, run.vx * 0.5); break;
       case "leap": say("Leap", e.points, 46, 1.4, true, run); mark("rays", 0.55, x, cy, 0, 1); shavings(14, x, y, run, 1.25); break;
       case "moonstruck": if (e.on) { say("Moonstruck", 0, 46, 1.5, true, run); mark("rays", 0.7, x, cy, 0, 1.5); } break;
       case "splash": {

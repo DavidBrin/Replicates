@@ -22,8 +22,13 @@ other slices consume it and do not change it.
   two fifths of that speed and paddles out slowly. Without it the pangolin goes under and
   the run ends. Speed picked up falling down the cliff does not count.
 - **Dawn** gains speed every second and never levels off, so no run outlasts it. It does not
-  wait for a swimmer.
-- Touch the cloud line: **cloud** bonus, once per flight.
+  wait for a swimmer. It never ends a run in the air: it waits underneath, and a landing
+  faster than dawn still gets away.
+- Rise above the clouds: **cloud** bonus, once per flight, and dawn falls back. It loses
+  ground at once, some of the speed it had gained, and most of its pace while the flight
+  stays up there.
+- **Tempo.** From the eighth second the whole world, music included, quickens by 0.7% a
+  second, up to 1.6 times. The hills and flights are the same shapes, only faster.
 - Score = (metres + points) x multiplier.
 
 **Modes.** *Roll* (random hills, multiplier applies). *Tonight's trail* (seed from the

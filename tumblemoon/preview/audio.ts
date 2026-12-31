@@ -22,7 +22,7 @@ const UI: UiSound[] = ["press", "back", "tick", "goal", "unlock"];
 const DEFAULTS = { sound: 0.7, music: 0.6 };
 
 const audio = createAudio();
-const state = { playing: true, speed: 0.4, dawn: 0, grounded: true, inWater: false, moonstruck: false, asleep: false, landIndex: 0 };
+const state = { playing: true, speed: 0.4, dawn: 0, grounded: true, inWater: false, moonstruck: false, asleep: false, landIndex: 0, tempo: 1 };
 audio.setVolumes(DEFAULTS);
 
 function button(parent: string, label: string, run: () => void): void {
